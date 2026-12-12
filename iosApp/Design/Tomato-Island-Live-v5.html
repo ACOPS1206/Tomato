@@ -103,7 +103,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #time{width:41em;position:absolute;left:5.8em;top:14.5em;color:#fafaf1;transition:all .45s cubic-bezier(.22,1.1,.4,1)}.compact #time{width:22em;left:39.5em;top:3.05em;color:inherit}.minimal #time{opacity:0;transform:scale(.2);left:0;top:0;width:12em}
 .extra{position:absolute;inset:0;transition:opacity .22s .15s,transform .36s .08s;pointer-events:none}.compact .extra,.minimal .extra{opacity:0;transform:scale(.65);transition:opacity .1s,transform .2s;visibility:hidden}
 #title{position:absolute;top:.97em;left:3.1em;font-size:4.45em;font-weight:900;letter-spacing:-.04em;line-height:1.2}#dots{display:flex;gap:1.5em;position:absolute;right:6em;top:5.6em}#dots i{width:3em;height:3em;border:.55em solid;border-radius:50%}#dots .lit{background:currentColor}
-#wave{position:absolute;right:5.4em;width:44em;top:16em}.actions{position:absolute;bottom:3.4em;left:8em;right:8em;display:flex;justify-content:space-between;pointer-events:auto}.actions button{width:11em;height:11em;border-radius:50%;color:#101604;background:var(--soft);gap:2em}.actions button:last-child{border-radius:3.6em}.actions svg{width:5.8em;height:5.8em}.actions #toggle{background:var(--accent);border-radius:7em;width:47em}#verb{font-size:4.6em;font-weight:900;letter-spacing:-.035em}.actions button:active{border-radius:3em}
+ #remaining{position:absolute;right:5.4em;width:44em;height:4px;top:19.6em;accent-color:var(--accent)}.actions{position:absolute;bottom:3.4em;left:8em;right:8em;display:flex;justify-content:space-between;pointer-events:auto}.actions button{width:11em;height:11em;border-radius:50%;color:#101604;background:var(--soft);gap:2em}.actions button:last-child{border-radius:3.6em}.actions svg{width:5.8em;height:5.8em}.actions #toggle{background:var(--accent);border-radius:7em;width:47em}#verb{font-size:4.6em;font-weight:900;letter-spacing:-.035em}.actions button:active{border-radius:3em}
 #hint{text-align:center;color:#667457;font-size:13px;margin:-3px 0 30px;word-break:keep-all}
 section{background:#eff2e3;border-radius:33px;padding:22px 25px;max-width:650px;margin:auto}.modes{display:flex;gap:7px}.modes button{flex:1;background:#fafbf4;border-radius:22px;height:56px;color:#39472e}.modes button[aria-pressed=true]{background:var(--soft);color:#192211;border-radius:32px}.modes svg{width:23px}.range{display:flex;align-items:center;gap:15px;margin-top:22px;font-size:14px;font-variant-numeric:tabular-nums}input{appearance:none;-webkit-appearance:none;height:12px;border-radius:15px;min-width:0;width:100%;background:linear-gradient(to right,var(--ink) var(--progress),#d4dbc7 var(--progress));margin:0}input::-webkit-slider-thumb{appearance:none;background:var(--ink);width:7px;height:30px;border-radius:5px;box-shadow:0 0 0 3px #eff2e3}input::-moz-range-thumb{background:var(--ink);width:7px;height:28px;border-radius:5px}.tools{display:flex;align-items:center;gap:10px;margin-top:22px}.tools button{padding:10px 16px;border:1px solid #c8d1bb;border-radius:24px;font-size:13px}.tools button:last-child{margin-left:auto;background:#364b23;color:white}#round{font-size:14px;color:#566746;margin-right:auto}
 @media(max-width:550px){main{padding-top:30px}nav button{font-size:13px;padding:11px 15px}header{gap:8px;padding-bottom:18px}section{padding:16px 12px;border-radius:26px}.modes button{font-size:13px;gap:4px;height:50px}.modes svg{width:19px}.tools{gap:5px}.tools button{font-size:12px;padding:11px 12px}#round{font-size:12px}.stage{height:clamp(188px,50vw,250px)}.actions button{position:relative}.actions button:after{content:'';position:absolute;inset:-5px}#hint{font-size:12px;margin-bottom:24px}}
@@ -130,7 +130,6 @@ section{background:#eff2e3;border-radius:33px;padding:22px 25px;max-width:650px;
 .actions #toggle:is(:active,.down){flex-grow:3.15}
 #time{overflow:visible}
 #time text{font:900 134px TomatoSans,system-ui;font-variant-numeric:tabular-nums;letter-spacing:-3px}
-#wave path{vector-effect:non-scaling-stroke;stroke-width:4}
 .actions button:after{inset:-4px 0}
 .actions button>*{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.actions button{transition:none!important}}
@@ -149,7 +148,7 @@ section{background:#eff2e3;border-radius:33px;padding:22px 25px;max-width:650px;
 </g><g id="symbol" fill="currentColor"></g></svg>
 <svg id="time" viewBox="0 0 410 100" role="timer"></svg>
 <div class="extra"><span id="title"></span><div id="dots"><i></i><i></i><i></i><i></i></div>
-<svg id="wave" viewBox="0 0 440 76"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><path id="track" opacity=".33"/><path id="line"/></g><circle cx="426" cy="38" r="10" fill="currentColor"/></svg>
+<progress id="remaining" max="1" value="1" aria-label="남은 시간"></progress>
 <div class="actions">
 <button id="reset" aria-label="현재 타이머 초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10A9 9 0 1 1 5 18"/></svg></button>
 <button id="toggle"><svg viewBox="0 0 24 24"><use id="action" href="#pause"/></svg><span id="verb">Pause</span></button>
@@ -228,21 +227,7 @@ function draw(t){
  amp=reduce.matches?target:from+(target-from)*(target?ease(x,.2,0,0,1):ease(x,.3,0,.8,.15));
  if(amp&&!reduce.matches)phase+=dt*Math.PI*2/1000;
  ring(f);
- const scale=Math.max(.25,$('#wave').getBoundingClientRect().width/440);
- const gap=8/scale;
- const stop=8+418*f;
- attr('#wave circle','r',2/scale);
- let active='';
- if(f>0){
-   const samples=Math.ceil(210*f);
-   for(let i=0;i<=samples;i++){
-     const u=8+(stop-8)*i/samples;
-     const y=38+amp*3/scale*Math.sin((u-8)*scale*Math.PI/20-phase);
-     active+=(i?'L':'M')+u.toFixed(2)+' '+y.toFixed(2);
-   }
- }
- attr('#track','d',stop+gap<426?'M'+(f?stop+gap:8)+' 38H426':'');
- attr('#line','d',active);
+ $('#remaining').value=1-f;
  if(preview&&!running)endPreview()
 }
 let saved;

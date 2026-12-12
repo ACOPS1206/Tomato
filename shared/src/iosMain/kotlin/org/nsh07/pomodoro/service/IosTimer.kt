@@ -32,11 +32,12 @@ class IosTimer(private val manager: TimerManager, private val state: StateReposi
     private val scope = MainScope()
     private var timeout: Job? = null
     private val actions = Mutex()
+    private var lastActivityUpdate = 0L
 
     init {
         scope.launch {
             manager.awaitRestore()
-            manager.startLoopIfRunning(scope, { _, _, _ -> }, { expire() }, { publish() }, {})
+            manager.startLoopIfRunning(scope, ::refreshPetalRing, { expire() }, { publish() }, {})
             publish()
         }
     }
@@ -45,9 +46,14 @@ class IosTimer(private val manager: TimerManager, private val state: StateReposi
         val s = state.timerState.value
         val finite = !(s.timerMode == TimerMode.FOCUS && s.infiniteFocus)
         val remaining = if (s.timerRunning) manager.remainingInInterval() else state.time.value
+        lastActivityUpdate = nowMillis()
         host.publishTimer(s.timerMode.name, s.timerRunning, s.totalTime / 1000.0,
             remaining.coerceAtLeast(0L) / 1000.0, s.currentFocusCount,
             s.totalFocusCount, finite && s.sessionActive && !s.alarmRinging)
+    }
+
+    private suspend fun refreshPetalRing(time: Long, notification: Boolean, widget: Boolean) {
+        if (time > 0L && nowMillis() - lastActivityUpdate >= 30_000L) publish()
     }
 
     fun refresh() {
@@ -105,7 +111,7 @@ class IosTimer(private val manager: TimerManager, private val state: StateReposi
     }
 
     private fun toggle() {
-        manager.toggleTimer(scope, {}, { host.requestNotifications() }, { _, _, _ -> },
+        manager.toggleTimer(scope, {}, { host.requestNotifications() }, ::refreshPetalRing,
             { expire() }, { publish() }, {}, {})
     }
 

@@ -71,7 +71,7 @@ final class IslandCoordinator {
                 for activity in activities { await activity.end(nil, dismissalPolicy: .immediate) }
                 return
             }
-            let content = ActivityContent(state: state, staleDate: state.running ? state.deadline : nil)
+            let content = ActivityContent(state: state, staleDate: state.running ? min(state.deadline, Date().addingTimeInterval(42)) : nil)
             if let activity = activities.first {
                 await activity.update(content)
                 for duplicate in activities.dropFirst() { await duplicate.end(nil, dismissalPolicy: .immediate) }

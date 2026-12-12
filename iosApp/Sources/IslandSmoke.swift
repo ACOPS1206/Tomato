@@ -42,8 +42,12 @@ enum IslandSmoke {
                activity.content.state.mode == mode, activity.content.state.running == running {
                 let state = activity.content.state
                 let receivedDeadline = activity.content.staleDate
+                let validStaleDate = receivedDeadline.map { $0 <= state.deadline } ?? false
+                let consistentState = running
+                    ? validStaleDate && abs(state.deadline.timeIntervalSinceNow - state.remaining) < 2
+                    : receivedDeadline == nil
                 guard state.remaining > 0, state.remaining <= state.duration,
-                      receivedDeadline == (running ? state.deadline : nil) else {
+                      consistentState else {
                     throw NSError(domain: "IslandSmoke", code: 2,
                         userInfo: [NSLocalizedDescriptionKey: "Invalid countdown snapshot for \(mode)"])
                 }

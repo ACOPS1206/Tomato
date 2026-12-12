@@ -61,11 +61,14 @@ targets:
     deploymentTarget: "16.2"
     sources:
       - path: Island
+      - path: ../shared/src/commonMain/composeResources/font/google_sans_flex.ttf
+        buildPhase: resources
       - path: Shared
     info:
       path: IslandInfo.plist
       properties:
         CFBundleDisplayName: Tomato Timer
+        UIAppFonts: [google_sans_flex.ttf]
         CFBundleShortVersionString: "2.0.1"
         CFBundleVersion: "40"
         NSExtension:
