@@ -20,16 +20,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
       - run: xcodebuild -version && ./gradlew --version
       - name: Build and launch on simulator
-        if: hashFiles('iosApp/build.sh') != ''
         run: bash iosApp/build.sh test
-      - name: Build unsigned IPA
-        if: hashFiles('iosApp/build.sh') != ''
-        run: bash iosApp/build.sh ipa
       - uses: actions/upload-artifact@v6
-        if: always() && hashFiles('iosApp/build.sh') != ''
+        if: always()
         with:
           name: Tomato-iOS
           path: |

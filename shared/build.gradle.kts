@@ -91,7 +91,7 @@ kotlin {
             implementation(libs.components.resources)
             implementation(libs.compose.ui)
             implementation(libs.compose.ui.graphics)
-            implementation(libs.androidx.ui.tooling)
+            implementation("org.jetbrains.compose.ui:ui-tooling-preview:${libs.versions.composeMultiplatform.get()}")
             implementation(libs.androidx.lifecycle.runtime)
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
