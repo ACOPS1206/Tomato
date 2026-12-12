@@ -1,0 +1,37 @@
+name: Tomato iOS
+on:
+  push:
+    branches: [ios]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - run: xcodebuild -version && ./gradlew --version
+      - name: Build and launch on simulator
+        if: hashFiles('iosApp/build.sh') != ''
+        run: bash iosApp/build.sh test
+      - name: Build unsigned IPA
+        if: hashFiles('iosApp/build.sh') != ''
+        run: bash iosApp/build.sh ipa
+      - uses: actions/upload-artifact@v6
+        if: always() && hashFiles('iosApp/build.sh') != ''
+        with:
+          name: Tomato-iOS
+          path: |
+            iosApp/build/*.ipa
+            iosApp/build/*.png
