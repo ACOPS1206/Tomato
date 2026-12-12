@@ -137,7 +137,10 @@ private struct Indicator: View {
                     .animation(.timingCurve(0.2, 0, 0, 1, duration: 0.5), value: d.amplitude)
             }
             if circular {
-                Image(systemName: d.symbol).font(.system(size: 11, weight: .bold)).foregroundStyle(d.color)
+                Image(systemName: d.symbol)
+                    .resizable().scaledToFit()
+                    .frame(width: 9, height: 9)
+                    .fontWeight(.bold).foregroundStyle(d.color)
             }
         }
         .tint(d.color)
@@ -169,7 +172,7 @@ private struct ConnectedStyle: ButtonStyle {
     let ink: Color
     @Binding var pressed: Int?
     func makeBody(configuration: Configuration) -> some View {
-        let inner: CGFloat = configuration.isPressed ? 4 : 8
+        let inner: CGFloat = configuration.isPressed ? 20 : 6.5
         let left: CGFloat = index == 0 ? 20 : inner
         let right: CGFloat = index == 2 ? 20 : inner
         return configuration.label
@@ -178,7 +181,7 @@ private struct ConnectedStyle: ButtonStyle {
             .background(fill, in: UnevenRoundedRectangle(topLeadingRadius: left,
                 bottomLeadingRadius: left, bottomTrailingRadius: right, topTrailingRadius: right))
             .brightness(configuration.isPressed ? -0.1 : 0)
-            .animation(.spring(response: 0.28, dampingFraction: 0.78), value: configuration.isPressed)
+            .animation(.timingCurve(0.2, 1.45, 0.4, 1, duration: configuration.isPressed ? 0.14 : 0.34), value: configuration.isPressed)
             .frame(height: 44).contentShape(Rectangle())
             .onChange(of: configuration.isPressed) { _, down in
                 if down { pressed = index }
@@ -190,11 +193,12 @@ private struct ConnectedStyle: ButtonStyle {
 private struct Controls: View {
     @State private var pressed: Int?
     private func width(_ index: Int, _ available: CGFloat) -> CGFloat {
-        let fraction: CGFloat = index == 1 ? 2.65 / 4.65 : 1 / 4.65
-        guard let pressed else { return available * fraction }
-        let active: CGFloat = pressed == 1 ? 2.65 / 4.65 : 1 / 4.65
-        let scale: CGFloat = pressed == index ? 1.15 : (1 - 1.15 * active) / (1 - active)
-        return available * fraction * scale
+        // Same normalized flex weights as the v4 connected controls.
+        let leading: CGFloat = pressed == 0 ? 1.32 : 1
+        let center: CGFloat = pressed == 1 ? 3.15 : 2.65
+        let trailing: CGFloat = pressed == 2 ? 1.32 : 1
+        let weight = index == 0 ? leading : (index == 1 ? center : trailing)
+        return available * weight / (leading + center + trailing)
     }
     let d: Display
     var body: some View {
@@ -220,7 +224,7 @@ private struct Controls: View {
                         .buttonStyle(ConnectedStyle(index: 2, fill: side, ink: sideInk, pressed: $pressed))
                         .frame(width: width(2, available))
                         .accessibilityLabel(d.korean ? "건너뛰기" : "Skip")
-                }.animation(.spring(response: 0.32, dampingFraction: 0.8), value: pressed)
+                }.animation(.timingCurve(0.2, 1.4, 0.4, 1, duration: pressed == nil ? 0.34 : 0.14), value: pressed)
             }.frame(height: 44)
         } else {
             Text(d.korean ? "Tomato 열기" : "Open Tomato").font(.headline).foregroundStyle(d.color)

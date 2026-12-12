@@ -118,19 +118,16 @@ section{background:#eff2e3;border-radius:33px;padding:22px 25px;max-width:650px;
 #mark{overflow:visible}
 .actions{left:6em;right:6em;gap:2px;bottom:3.2em}
 .actions button,.actions #toggle,.actions button:last-child{
- width:auto;flex:1 1 0;min-width:0;border-radius:8px;transform:none;
- transition:border-radius .3s ease,flex-grow .33s ease,background .28s,filter .18s;
- transition-timing-function:linear(0,.12 6%,.4 14%,.74 25%,.95 36%,1.04 49%,1.035 60%,1 85%,1);
+ width:auto;flex:1 1 0;min-width:0;border-radius:1.8em;transform:none;
+ transition:border-radius .34s cubic-bezier(.2,1.45,.4,1),flex-grow .34s cubic-bezier(.2,1.4,.4,1),background .28s,filter .18s;
 }
-.actions button:first-child{border-radius:6em 8px 8px 6em}
-.actions button:last-child{border-radius:8px 6em 6em 8px}
+.actions button:first-child{border-radius:6em 1.8em 1.8em 6em}
+.actions button:last-child{border-radius:1.8em 6em 6em 1.8em}
 .actions #toggle{flex-grow:2.65}
 .actions button:is(:active,.down),.actions #toggle:is(:active,.down){
- border-radius:4px;flex-grow:1.1993;filter:brightness(.9);transition-duration:.18s
+ border-radius:6em;flex-grow:1.32;filter:brightness(.9);transition-duration:.14s
 }
-.actions button:first-child:is(:active,.down){border-radius:6em 4px 4px 6em}
-.actions button:last-child:is(:active,.down){border-radius:4px 6em 6em 4px}
-.actions #toggle:is(:active,.down){flex-grow:3.80343}
+.actions #toggle:is(:active,.down){flex-grow:3.15}
 #time{overflow:visible}
 #time text{font:900 134px TomatoSans,system-ui;font-variant-numeric:tabular-nums;letter-spacing:-3px}
 #wave path{vector-effect:non-scaling-stroke;stroke-width:4}
@@ -184,6 +181,9 @@ function render(){
  '<use href="#pause" transform="translate(20 20) scale(2.5)" />',
  '<path d="M31 51L44 64L69 36" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>'
  ];
+ // Keep a clear inset even at the deepest inward scallop.
+ const scale=[.70,.78,.78,.80,.80][kind];
+ attr('#symbol','transform','translate(50 50) scale('+scale+') translate(-50 -50)');
  $('#symbol').innerHTML=icons[kind];
  all('#dots i').forEach((e,i)=>e.classList.toggle('lit',i<round));all('.modes button').forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
  $('#round').textContent=round+' / 4 세션';$('#total').textContent=fmt(len());$('input').max=len();$('#speed').textContent='속도 ×'+speed;update()
