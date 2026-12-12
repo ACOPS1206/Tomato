@@ -12,8 +12,9 @@ cat > Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
 JSON
 xcodegen generate --spec project.yml
 if [[ "$mode" == "ipa" ]]; then
-  xcodebuild -project Tomato.xcodeproj -scheme Tomato -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build/device" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build
-  app="$PWD/build/device/Build/Products/Release-iphoneos/Tomato.app"
+  configuration="${TOMATO_CONFIGURATION:-Debug}"
+  xcodebuild -jobs 2 -project Tomato.xcodeproj -scheme Tomato -configuration "$configuration" -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build/device" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build
+  app="$PWD/build/device/Build/Products/$configuration-iphoneos/Tomato.app"
   test -f "$app/Tomato"
   xcrun lipo -verify_arch arm64 "$app/Tomato"
   xcrun vtool -show-build "$app/Tomato" | tee build/device-platform.txt
@@ -25,7 +26,7 @@ if [[ "$mode" == "ipa" ]]; then
   (cd build && zip -qry Tomato-iOS-unsigned.ipa Payload)
   unzip -tq build/Tomato-iOS-unsigned.ipa
 elif [[ "$mode" == "test" ]]; then
-  xcodebuild -project Tomato.xcodeproj -scheme Tomato -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/build/simulator" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+  xcodebuild -jobs 2 -project Tomato.xcodeproj -scheme Tomato -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/build/simulator" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
   device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(v["udid"] for k,vs in reversed(list(d.items())) if "iOS" in k for v in vs if v["name"].startswith("iPhone")))')
   xcrun simctl boot "$device" || true
   xcrun simctl bootstatus "$device" -b
