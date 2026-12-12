@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.ui.settingsScreen.screens
 
+import org.nsh07.pomodoro.utils.OS
+import org.nsh07.pomodoro.utils.currentOS
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -177,7 +179,7 @@ fun TimerSettings(
                     description = Res.string.secure_aod_desc,
                     onClick = { onAction(SettingsAction.SaveSecureAod(it)) }
                 )
-            )
+            ).filter { currentOS != OS.IOS || it.label != Res.string.secure_aod }
         }
 
         val barColors = if (widthExpanded) detailPaneTopBarColors
@@ -362,9 +364,10 @@ fun TimerSettings(
                                 },
                                 colors = listItemColors,
                                 modifier = Modifier.clip(
-                                    when (index) {
-                                        0 -> topListItemShape
-                                        switchItems.size - 1 -> bottomListItemShape
+                                    when {
+                                        switchItems.size == 1 -> cardShape
+                                        index == 0 -> topListItemShape
+                                        index == switchItems.lastIndex -> bottomListItemShape
                                         else -> middleListItemShape
                                     }
                                 )
@@ -470,9 +473,10 @@ fun TimerSettings(
                                 },
                                 colors = listItemColors,
                                 modifier = Modifier.clip(
-                                    when (index) {
-                                        0 -> topListItemShape
-                                        switchItems.size - 1 -> bottomListItemShape
+                                    when {
+                                        switchItems.size == 1 -> cardShape
+                                        index == 0 -> topListItemShape
+                                        index == switchItems.lastIndex -> bottomListItemShape
                                         else -> middleListItemShape
                                     }
                                 )

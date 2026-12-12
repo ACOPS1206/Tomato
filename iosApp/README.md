@@ -15,3 +15,5 @@ Background expiry uses local notifications; custom sounds are foreground-only. A
 Licensed under GPL-3.0-or-later like the original project.
 
 The default IPA build uses Debug configuration to reduce Kotlin/Native optimizer memory on standard 7 GB macOS CI runners. On a Mac with sufficient RAM, use TOMATO_CONFIGURATION=Release bash iosApp/build.sh ipa for an optimized build.
+
+The iOS settings card uses shared Material 3 components and English/Korean resources. Unsupported DND, secure AOD and Android alarm-volume controls are hidden on iOS only. Core Haptics waveform previews and foreground alarms use the configured duration, gap and strength on supported hardware. Background alarms still depend on iOS local notifications; Live Activities and widgets are not yet implemented.

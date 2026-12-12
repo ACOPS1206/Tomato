@@ -1,6 +1,7 @@
 import UIKit
 import AVFoundation
 import AudioToolbox
+import CoreHaptics
 import UserNotifications
 import TomatoKit
 
@@ -13,6 +14,8 @@ final class IOSHost: NSObject, NativeHost {
     private var player: AVAudioPlayer?
     private var alarmTimer: Timer?
     private var scheduleToken = UUID()
+    private let alarmHaptics = TomatoHaptics()
+    private let preview = TomatoHaptics()
 
     private func onMain(_ action: @escaping () -> Void) {
         if Thread.isMainThread { action() } else { DispatchQueue.main.async(execute: action) }
@@ -34,7 +37,7 @@ final class IOSHost: NSObject, NativeHost {
                         guard self.scheduleToken == token else { return }
                         let content = UNMutableNotificationContent()
                         content.title = "Tomato"
-                        content.body = "Your timer has finished."
+                        content.body = NSLocalizedString("timer_finished", value: "Your timer has finished.", comment: "")
                         if sound { content.sound = .default }
                         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, deadline.timeIntervalSinceNow), repeats: false)
                         center.add(UNNotificationRequest(identifier: Self.notificationID, content: content, trigger: trigger)) { error in
@@ -51,9 +54,16 @@ final class IOSHost: NSObject, NativeHost {
             }
         }
     }
-    func ring(sound: String?, vibrate: Bool) {
+    func supportsHaptics() -> Bool { CHHapticEngine.capabilitiesForHardware().supportsHaptics }
+    func previewHaptics(onDuration: Int64, offDuration: Int64, amplitude: Int32) {
+        onMain { self.preview.play(on: onDuration, off: offDuration, amplitude: amplitude) }
+    }
+    func stopPreviewHaptics() { onMain { self.preview.stop() } }
+    func ring(sound: String?, vibrate: Bool, onDuration: Int64, offDuration: Int64, amplitude: Int32) {
         onMain {
             self.stopSound()
+            self.preview.stop()
+            if vibrate { self.alarmHaptics.play(on: onDuration, off: offDuration, amplitude: amplitude) }
             var useSystem = sound != nil
             if let sound = sound, sound != "default" {
                 let url = Self.sounds.appendingPathComponent(URL(fileURLWithPath: sound).lastPathComponent)
@@ -68,15 +78,15 @@ final class IOSHost: NSObject, NativeHost {
             }
             let tick = {
                 if useSystem { AudioServicesPlaySystemSound(1005) }
-                if vibrate { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
             }
             tick()
-            if useSystem || vibrate {
+            if useSystem {
                 self.alarmTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in tick() }
             }
         }
     }
     private func stopSound() {
+        alarmHaptics.stop()
         alarmTimer?.invalidate()
         alarmTimer = nil
         if player != nil {
@@ -138,8 +148,8 @@ final class IOSHost: NSObject, NativeHost {
             guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }),
                   var root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
             while let presented = root.presentedViewController { root = presented }
-            let alert = UIAlertController(title: "Restart Tomato", message: "Close and reopen Tomato to apply your backup.", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            let alert = UIAlertController(title: NSLocalizedString("restart_title", value: "Restart Tomato", comment: ""), message: NSLocalizedString("restart_body", value: "Close and reopen Tomato to apply your backup.", comment: ""), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: NSLocalizedString("confirm", value: "OK", comment: ""), style: .default))
             root.present(alert, animated: true)
         }
     }

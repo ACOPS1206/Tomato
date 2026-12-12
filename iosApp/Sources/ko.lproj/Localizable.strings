@@ -1,0 +1,4 @@
+"timer_finished" = "타이머가 종료되었습니다.";
+"restart_title" = "Tomato 다시 시작";
+"restart_body" = "백업을 적용하려면 Tomato를 완전히 종료한 뒤 다시 실행하세요.";
+"confirm" = "확인";

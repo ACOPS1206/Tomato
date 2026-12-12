@@ -14,7 +14,10 @@ import platform.UIKit.UIViewController
 interface NativeHost {
     fun requestNotifications()
     fun schedule(seconds: Double, sound: Boolean)
-    fun ring(sound: String?, vibrate: Boolean)
+    fun ring(sound: String?, vibrate: Boolean, onDuration: Long, offDuration: Long, amplitude: Int)
+    fun supportsHaptics(): Boolean
+    fun previewHaptics(onDuration: Long, offDuration: Long, amplitude: Int)
+    fun stopPreviewHaptics()
     fun silence()
     fun openSettings()
     fun keepAwake(enabled: Boolean)

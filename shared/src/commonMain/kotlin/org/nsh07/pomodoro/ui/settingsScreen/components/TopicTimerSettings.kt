@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.ui.settingsScreen.components
 
+import org.nsh07.pomodoro.utils.OS
+import org.nsh07.pomodoro.utils.currentOS
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -376,7 +378,7 @@ fun TopicTimerProperties(
                             onDndEnabledChange(it)
                         }
                     )
-                )
+                ).filter { currentOS != OS.IOS || it.label != Res.string.dnd }
             }
 
             switchItems.forEachIndexed { index, item ->

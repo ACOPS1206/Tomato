@@ -59,7 +59,8 @@ class IosTimer(private val manager: TimerManager, private val state: StateReposi
 
     private fun expire() {
         val prefs = state.settingsState.value
-        host.ring(if (prefs.alarmEnabled) prefs.alarmSoundUri ?: "default" else null, prefs.vibrateEnabled)
+        host.ring(if (prefs.alarmEnabled) prefs.alarmSoundUri ?: "default" else null, prefs.vibrateEnabled,
+            prefs.vibrationOnDuration, prefs.vibrationOffDuration, prefs.vibrationAmplitude)
         state.timerState.update { it.copy(alarmRinging = true) }
         timeout?.cancel()
         timeout = scope.launch { delay(60000); silence() }

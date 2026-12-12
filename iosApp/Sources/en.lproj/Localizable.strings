@@ -1,0 +1,4 @@
+"timer_finished" = "Your timer has finished.";
+"restart_title" = "Restart Tomato";
+"restart_body" = "Close and reopen Tomato to apply your backup.";
+"confirm" = "OK";

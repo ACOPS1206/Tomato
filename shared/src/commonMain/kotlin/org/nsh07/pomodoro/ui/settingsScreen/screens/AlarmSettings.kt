@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.ui.settingsScreen.screens
 
+import org.nsh07.pomodoro.utils.OS
+import org.nsh07.pomodoro.utils.currentOS
 import org.nsh07.pomodoro.utils.formatLabel
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -175,7 +177,8 @@ fun AlarmSettings(
     val switchItems = remember(
         settingsState.alarmEnabled,
         settingsState.vibrateEnabled,
-        settingsState.mediaVolumeForAlarm
+        settingsState.mediaVolumeForAlarm,
+        hasVibrator
     ) {
         listOf(
             buildList {
@@ -209,7 +212,7 @@ fun AlarmSettings(
                     onClick = { onAction(SettingsAction.SaveMediaVolumeForAlarm(it)) }
                 )
             )
-        )
+        ).filterIndexed { index, _ -> currentOS != OS.IOS || index == 0 }
     }
 
     val barColors = if (widthExpanded) detailPaneTopBarColors
@@ -285,7 +288,7 @@ fun AlarmSettings(
                             )
                         },
                         colors = listItemColors,
-                        shapes = segmentedListItemShapes(0, 3)
+                        shapes = segmentedListItemShapes(0, switchItems.first().size + 1)
                     )
                 }
 
