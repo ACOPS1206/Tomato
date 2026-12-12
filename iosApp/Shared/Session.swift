@@ -16,6 +16,7 @@ struct TomatoSession: ActivityAttributes {
         var accent: Int
         var secondary: Int
         var foreground: Int
+        var onSecondary: Int
 
         var progress: Double {
             min(1, max(0, 1 - remaining / max(1, duration)))

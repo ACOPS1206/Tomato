@@ -70,7 +70,9 @@ class IosTimer(private val manager: TimerManager, private val state: StateReposi
         actions.withLock {
             val expired = manager.expireIntervalIfDue({ expire() }, {}, {})
             val s = state.timerState.value
-            if (!expired && s.sessionActive && !s.alarmRinging) {
+            if (command == "start" && !expired && !s.sessionActive && !s.alarmRinging) {
+                toggle()
+            } else if (!expired && s.sessionActive && !s.alarmRinging) {
                 when (command) {
                     "pause" -> if (s.timerRunning) toggle()
                     "resume" -> if (!s.timerRunning) toggle()

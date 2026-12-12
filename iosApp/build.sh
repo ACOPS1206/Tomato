@@ -39,10 +39,26 @@ elif [[ "$mode" == "test" ]]; then
   codesign --force --sign - "$app/PlugIns/TomatoIsland.appex"
   codesign --force --sign - "$app"
   xcrun simctl install "$device" "$app"
-  xcrun simctl launch "$device" dev.acops.tomato
+  launch=$(xcrun simctl launch "$device" dev.acops.tomato)
+  echo "$launch"
   sleep 8
   xcrun simctl io "$device" screenshot build/Tomato-simulator.png
-  xcrun simctl spawn "$device" launchctl list | grep -E "^[0-9]+[[:space:]].*dev.acops.tomato"
+  kill -0 "${launch##* }"
+  xcrun simctl terminate "$device" dev.acops.tomato
+  data=$(xcrun simctl get_app_container "$device" dev.acops.tomato data)
+  report="$data/Documents/island-test.txt"
+  rm -f "$report"
+  xcrun simctl launch "$device" dev.acops.tomato --test-island
+  for attempt in {1..65}; do
+    if [[ -f "$report" ]]; then break; fi
+    sleep 1
+  done
+  if [[ ! -f "$report" ]]; then
+    xcrun simctl spawn "$device" log show --last 2m --predicate 'process == "Tomato"' | tail -80 || true
+    exit 1
+  fi
+  cat "$report"
+  grep -qx PASS "$report"
 else
   echo "Usage: $0 [ipa|test]" >&2
   exit 2

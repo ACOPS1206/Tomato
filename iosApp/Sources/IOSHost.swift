@@ -21,9 +21,15 @@ final class IOSHost: NSObject, NativeHost {
         if Thread.isMainThread { action() } else { DispatchQueue.main.async(execute: action) }
     }
     func requestNotifications() {
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--test-island") { return }
+        #endif
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
     func schedule(seconds: Double, sound: Bool) {
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--test-island") { return }
+        #endif
         onMain {
             let center = UNUserNotificationCenter.current()
             let token = UUID()

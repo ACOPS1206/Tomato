@@ -1,8 +1,9 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
-private typealias State = TomatoSession.ContentState
+private typealias TimerSnapshot = TomatoSession.ContentState
 
 private extension Color {
     init(rgb: Int) {
@@ -13,7 +14,7 @@ private extension Color {
 }
 
 private struct Display {
-    let state: State
+    let state: TimerSnapshot
     let token: String
     let stale: Bool
     let korean = Locale.preferredLanguages.first?.hasPrefix("ko") == true
@@ -166,6 +167,7 @@ private struct ConnectedStyle: ButtonStyle {
     let index: Int
     let fill: Color
     let ink: Color
+    @Binding var pressed: Int?
     func makeBody(configuration: Configuration) -> some View {
         let inner: CGFloat = configuration.isPressed ? 4 : 8
         let left: CGFloat = index == 0 ? 20 : inner
@@ -178,32 +180,48 @@ private struct ConnectedStyle: ButtonStyle {
             .brightness(configuration.isPressed ? -0.1 : 0)
             .animation(.spring(response: 0.28, dampingFraction: 0.78), value: configuration.isPressed)
             .frame(height: 44).contentShape(Rectangle())
+            .onChange(of: configuration.isPressed) { _, down in
+                if down { pressed = index }
+                else if pressed == index { pressed = nil }
+            }
     }
 }
 
 private struct Controls: View {
+    @State private var pressed: Int?
+    private func width(_ index: Int, _ available: CGFloat) -> CGFloat {
+        let fraction: CGFloat = index == 1 ? 2.65 / 4.65 : 1 / 4.65
+        guard let pressed else { return available * fraction }
+        let active: CGFloat = pressed == 1 ? 2.65 / 4.65 : 1 / 4.65
+        let scale: CGFloat = pressed == index ? 1.15 : (1 - 1.15 * active) / (1 - active)
+        return available * fraction * scale
+    }
     let d: Display
     var body: some View {
         if #available(iOS 17.0, *), !d.finished {
-            let side = d.custom ? Color(rgb: d.state.secondary) : d.color.opacity(0.28)
-            HStack(spacing: 2) {
-                Button(intent: TimerControl("reset", d.token)) { Image(systemName: "arrow.counterclockwise") }
-                    .buttonStyle(ConnectedStyle(index: 0, fill: side, ink: d.custom ? Color(rgb: d.state.foreground) : d.color))
-                    .frame(width: 64)
-                    .accessibilityLabel(d.korean ? "초기화" : "Reset")
-                Button(intent: TimerControl(d.state.running ? "pause" : "resume", d.token)) {
-                    HStack(spacing: 6) {
-                        Image(systemName: d.state.running ? "pause.fill" : "play.fill")
-                        Text(d.state.running ? (d.korean ? "일시정지" : "Pause") : (d.korean ? "계속" : "Resume"))
+            let side = d.custom ? Color(rgb: d.state.secondary) : d.color.opacity(0.82)
+            let sideInk = d.custom ? Color(rgb: d.state.onSecondary) : Color.black
+            GeometryReader { geometry in
+                let available = max(0, geometry.size.width - 4)
+                HStack(spacing: 2) {
+                    Button(intent: TimerControl("reset", d.token)) { Image(systemName: "arrow.counterclockwise") }
+                        .buttonStyle(ConnectedStyle(index: 0, fill: side, ink: sideInk, pressed: $pressed))
+                        .frame(width: width(0, available))
+                        .accessibilityLabel(d.korean ? "초기화" : "Reset")
+                    Button(intent: TimerControl(d.state.running ? "pause" : "resume", d.token)) {
+                        HStack(spacing: 6) {
+                            Image(systemName: d.state.running ? "pause.fill" : "play.fill")
+                            Text(d.state.running ? (d.korean ? "일시정지" : "Pause") : (d.korean ? "계속" : "Resume"))
+                        }
                     }
-                }
-                .buttonStyle(ConnectedStyle(index: 1, fill: d.color, ink: d.custom ? Color(rgb: d.state.foreground) : .black))
-                .frame(maxWidth: .infinity).layoutPriority(1)
-                Button(intent: TimerControl("skip", d.token)) { Image(systemName: "forward.end.fill") }
-                    .buttonStyle(ConnectedStyle(index: 2, fill: side, ink: d.custom ? Color(rgb: d.state.foreground) : d.color))
-                    .frame(width: 64)
-                    .accessibilityLabel(d.korean ? "건너뛰기" : "Skip")
-            }
+                    .buttonStyle(ConnectedStyle(index: 1, fill: d.color, ink: d.custom ? Color(rgb: d.state.foreground) : .black, pressed: $pressed))
+                    .frame(width: width(1, available))
+                    Button(intent: TimerControl("skip", d.token)) { Image(systemName: "forward.end.fill") }
+                        .buttonStyle(ConnectedStyle(index: 2, fill: side, ink: sideInk, pressed: $pressed))
+                        .frame(width: width(2, available))
+                        .accessibilityLabel(d.korean ? "건너뛰기" : "Skip")
+                }.animation(.spring(response: 0.32, dampingFraction: 0.8), value: pressed)
+            }.frame(height: 44)
         } else {
             Text(d.korean ? "Tomato 열기" : "Open Tomato").font(.headline).foregroundStyle(d.color)
         }

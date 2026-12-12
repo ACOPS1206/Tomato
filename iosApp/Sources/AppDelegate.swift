@@ -18,7 +18,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private let host = AppDelegate.host
-    func sceneDidBecomeActive(_ scene: UIScene) { RootKt.refreshActivity() }
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        RootKt.refreshActivity()
+        #if targetEnvironment(simulator)
+        if #available(iOS 17.0, *) { IslandSmoke.run() }
+        #endif
+    }
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)

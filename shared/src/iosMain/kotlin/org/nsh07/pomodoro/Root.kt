@@ -19,7 +19,7 @@ import platform.UIKit.UIViewController
 interface NativeHost {
     fun publishTimer(mode: String, running: Boolean, duration: Double, remaining: Double,
                      current: Int, count: Int, active: Boolean)
-    fun publishPalette(primary: Int, secondary: Int, foreground: Int)
+    fun publishPalette(primary: Int, secondary: Int, foreground: Int, onSecondary: Int)
     fun requestNotifications()
     fun schedule(seconds: Double, sound: Boolean)
     fun ring(sound: String?, vibrate: Boolean, onDuration: Long, offDuration: Long, amplitude: Int)
@@ -65,8 +65,8 @@ fun mainController(platform: NativeHost): UIViewController {
         TomatoTheme(darkTheme = dark, seedColor = settings.colorScheme, blackTheme = settings.blackTheme) {
             val colors = MaterialTheme.colorScheme
             LaunchedEffect(colors.primary, colors.secondaryContainer, colors.onPrimary, settings.colorScheme) {
-                if (settings.colorScheme == Color.White) host.publishPalette(0, 0, 0)
-                else host.publishPalette(colors.primary.toArgb(), colors.secondaryContainer.toArgb(), colors.onPrimary.toArgb())
+                if (settings.colorScheme == Color.White) host.publishPalette(0, 0, 0, 0)
+                else host.publishPalette(colors.primary.toArgb(), colors.secondaryContainer.toArgb(), colors.onPrimary.toArgb(), colors.onSecondaryContainer.toArgb())
             }
             AppScreen(isAODEnabled = settings.aodEnabled, settingsViewModel = model)
         }

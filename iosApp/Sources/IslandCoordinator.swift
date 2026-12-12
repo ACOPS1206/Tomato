@@ -12,9 +12,9 @@ extension IOSHost {
         }
     }
 
-    func publishPalette(primary: Int32, secondary: Int32, foreground: Int32) {
+    func publishPalette(primary: Int32, secondary: Int32, foreground: Int32, onSecondary: Int32) {
         if #available(iOS 16.2, *) {
-            IslandCoordinator.shared.colors(Int(primary), Int(secondary), Int(foreground))
+            IslandCoordinator.shared.colors(Int(primary), Int(secondary), Int(foreground), Int(onSecondary))
         }
     }
 }
@@ -25,7 +25,7 @@ final class IslandCoordinator {
     static let shared = IslandCoordinator()
     typealias State = TomatoSession.ContentState
     private var latest: State?
-    private var palette = (0, 0, 0)
+    private var palette = (0, 0, 0, 0)
     private var pending: Task<Void, Never>?
     private var dismissed = false
 
@@ -37,12 +37,13 @@ final class IslandCoordinator {
         } catch { NSLog("Tomato timer intent: %@", error.localizedDescription) }
     }
 
-    func colors(_ primary: Int, _ secondary: Int, _ foreground: Int) {
-        palette = (primary, secondary, foreground)
+    func colors(_ primary: Int, _ secondary: Int, _ foreground: Int, _ onSecondary: Int) {
+        palette = (primary, secondary, foreground, onSecondary)
         guard var state = latest else { return }
         state.accent = primary
         state.secondary = secondary
         state.foreground = foreground
+        state.onSecondary = onSecondary
         latest = state
         sync()
     }
@@ -55,7 +56,7 @@ final class IslandCoordinator {
         } else {
             latest = State(mode: mode, running: running, duration: duration, remaining: remaining,
                 deadline: Date().addingTimeInterval(remaining), current: current, count: count,
-                accent: palette.0, secondary: palette.1, foreground: palette.2)
+                accent: palette.0, secondary: palette.1, foreground: palette.2, onSecondary: palette.3)
         }
         sync()
     }
