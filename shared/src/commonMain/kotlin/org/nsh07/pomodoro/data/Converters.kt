@@ -17,9 +17,10 @@
 
 package org.nsh07.pomodoro.data
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import androidx.compose.ui.graphics.Color
 import androidx.room3.ColumnTypeConverter
-import java.time.LocalDate
 
 object LocalDateConverter {
     @ColumnTypeConverter

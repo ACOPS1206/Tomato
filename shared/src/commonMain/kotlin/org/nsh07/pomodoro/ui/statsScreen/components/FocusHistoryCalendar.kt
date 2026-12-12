@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.ui.statsScreen.components
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -57,12 +59,6 @@ import org.nsh07.pomodoro.data.Stat
 import org.nsh07.pomodoro.data.Topic
 import org.nsh07.pomodoro.ui.performSegmentTick
 import org.nsh07.pomodoro.ui.theme.TomatoTheme
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.random.Random
 
 val CALENDAR_CELL_SIZE = 40.dp
@@ -102,21 +98,18 @@ fun FocusHistoryCalendar(
     verticalGap: Dp = CALENDAR_CELL_VERTICAL_GAP,
     internalPadding: Dp = CALENDAR_INTERNAL_PADDING
 ) {
-    val locale = LocalLocaleList.current.firstOrNull()?.platformLocale ?: Locale.US
+    val locale = LocalLocaleList.current
     val shapes = shapes
     val last = data.lastOrNull { it != null }
 
     val daysOfWeek = remember(locale) {
         DayOfWeek.entries.map {
-            it.getDisplayName(
-                TextStyle.SHORT,
-                locale
-            )
+            weekdayLabel(it, false)
         }
     } // Names of the 7 days of the week in the current locale
 
     val dateFormat = remember(locale) {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)
+        DateLabel.LONG
     }
 
     val groupedData = remember(data) {
@@ -201,7 +194,7 @@ fun FocusHistoryCalendar(
                                 }
                         ) {
                             Text(
-                                text = it?.date?.dayOfMonth?.toString() ?: "",
+                                text = it?.date?.day?.toString() ?: "",
                                 color =
                                     if (currentMonth) {
                                         if (background) colorScheme.onPrimaryContainer
@@ -232,7 +225,7 @@ fun FocusHistoryCalendar(
 @Preview(name = "Focus History Calendar")
 @Composable
 private fun FocusHistoryCalendarPreview() {
-    val today1 = LocalDate.now()
+    val today1 = localToday()
     val data = remember {
         List(34) { index ->
             if (index < 3) null

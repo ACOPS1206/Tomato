@@ -100,7 +100,8 @@ fun HorizontalStackedBar(
                 append(millisecondsToMinutes(value, minutesFormat))
             else
                 append(millisecondsToHoursMinutes(value, hoursMinutesFormat))
-            append(" (%.2f".format((value.toFloat() / total) * 100) + "%)")
+            val percent = kotlin.math.round(value.toDouble() * 10000 / total).toLong()
+            append(" (${percent / 100}.${(percent % 100).toString().padStart(2, '0')}%)")
         }
     },
     height: Dp = HORIZONTAL_STACKED_BAR_HEIGHT,

@@ -17,9 +17,11 @@
 
 package org.nsh07.pomodoro.data
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.runBlocking
-import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -48,7 +50,7 @@ class StatRepositoryTest : DatabaseTest() {
     fun `focus time still lands on a day that was seeded empty first`(): Unit = runBlocking {
         val work = insertTopic("Work")
 
-        statDao.insertStat(Stat(LocalDate.now(), work.id, 0, 0, 0, 0, 0))
+        statDao.insertStat(Stat(localToday(), work.id, 0, 0, 0, 0, 0))
         repository.addFocusTime(work.id, 1000)
         repository.addBreakTime(work.id, 250)
 

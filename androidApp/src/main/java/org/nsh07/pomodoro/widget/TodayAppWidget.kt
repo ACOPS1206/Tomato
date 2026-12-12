@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.widget
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import android.content.Context
 import android.os.Build
 import androidx.compose.material3.MaterialTheme.typography
@@ -74,7 +76,6 @@ import org.nsh07.pomodoro.widget.TomatoWidgetSize.Height2
 import org.nsh07.pomodoro.widget.TomatoWidgetSize.Width4
 import org.nsh07.pomodoro.widget.components.GlanceText
 import org.nsh07.pomodoro.widget.components.HorizontalStackedBarGlance
-import java.time.LocalDate
 
 class TodayAppWidget : GlanceAppWidget(), KoinComponent {
     override val sizeMode: SizeMode = SizeMode.Exact
@@ -85,7 +86,7 @@ class TodayAppWidget : GlanceAppWidget(), KoinComponent {
     ) {
         val statRepository: StatRepository = get()
         val stat = statRepository.getTodayStat().first()
-            ?: Stat(LocalDate.now(), Topic.DEFAULT_TOPIC_ID, 0, 0, 0, 0, 0)
+            ?: Stat(localToday(), Topic.DEFAULT_TOPIC_ID, 0, 0, 0, 0, 0)
 
         provideContent {
             key(LocalSize.current) {
@@ -205,7 +206,7 @@ class TodayAppWidget : GlanceAppWidget(), KoinComponent {
                 ) {
                     Content(
                         Stat(
-                            date = LocalDate.of(2026, 3, 12),
+                            date = LocalDate(2026, 3, 12),
                             topicId = Topic.DEFAULT_TOPIC_ID,
                             focusTimeQ1 = 1617943,
                             focusTimeQ2 = 5704591,

@@ -73,9 +73,21 @@ kotlin {
     }
 
     jvm()
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "TomatoKit"
+            isStatic = true
+            binaryOption("bundleId", "dev.acops.tomato.shared")
+        }
+    }
 
     sourceSets {
+        iosMain.dependencies {
+            implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.filekit.dialogs.compose)
+        }
         commonMain.dependencies {
+            api("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
             implementation(libs.components.resources)
             implementation(libs.compose.ui)
             implementation(libs.compose.ui.graphics)
@@ -160,6 +172,8 @@ buildkonfig {
 
 dependencies {
     add("kspAndroid", libs.androidx.room.compiler)
+    add("kspIosArm64", libs.androidx.room.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
     add("kspJvm", libs.androidx.room.compiler)
 }
 

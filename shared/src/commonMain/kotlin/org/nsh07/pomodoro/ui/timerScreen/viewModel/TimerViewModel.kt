@@ -17,10 +17,13 @@
 
 package org.nsh07.pomodoro.ui.timerScreen.viewModel
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,8 +40,6 @@ import org.nsh07.pomodoro.data.StateRepository
 import org.nsh07.pomodoro.data.TopicRepository
 import org.nsh07.pomodoro.service.TimerHelper
 import org.nsh07.pomodoro.ui.Screen
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
@@ -63,12 +64,12 @@ class TimerViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val topicIds = topicRepository.getTopicIds()
             var lastDate = statRepository.getLastDate()
-            val today = LocalDate.now()
+            val today = localToday()
 
             // Fills dates between today and lastDate with 0s to ensure continuous history
             if (lastDate != null) {
-                while (ChronoUnit.DAYS.between(lastDate, today) > 0) {
-                    lastDate = lastDate?.plusDays(1)
+                while (lastDate != null && lastDate < today) {
+                    lastDate = lastDate.plusDays(1)
                     topicIds.forEach { topicId ->
                         statRepository.insertStat(Stat(lastDate!!, topicId, 0, 0, 0, 0, 0))
                     }

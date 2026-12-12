@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.widget
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import android.content.Context
 import android.os.Build
 import androidx.compose.material3.MaterialTheme.typography
@@ -71,7 +73,6 @@ import org.nsh07.pomodoro.ui.theme.lightScheme
 import org.nsh07.pomodoro.utils.millisecondsToHoursMinutes
 import org.nsh07.pomodoro.widget.TomatoWidgetSize.Width4
 import org.nsh07.pomodoro.widget.components.GlanceText
-import java.time.LocalDate
 
 class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
     override val sizeMode: SizeMode = SizeMode.Exact
@@ -205,7 +206,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
     private fun ContentPreview() {
         val history = listOf(
             Stat(
-                date = LocalDate.of(2026, 3, 12),
+                date = LocalDate(2026, 3, 12),
                 topicId = -1,
                 focusTimeQ1 = 1617943 + 7200000,
                 focusTimeQ2 = 5704591,
@@ -214,7 +215,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 3939448
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 13),
+                date = LocalDate(2026, 3, 13),
                 topicId = -1,
                 focusTimeQ1 = 1128282 + 7200000,
                 focusTimeQ2 = 4590524,
@@ -223,7 +224,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 311887
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 14),
+                date = LocalDate(2026, 3, 14),
                 topicId = -1,
                 focusTimeQ1 = 1418079 + 7200000,
                 focusTimeQ2 = 8141785,
@@ -232,7 +233,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 2873581
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 15),
+                date = LocalDate(2026, 3, 15),
                 topicId = -1,
                 focusTimeQ1 = 38960 + 7200000,
                 focusTimeQ2 = 9544172,
@@ -241,7 +242,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 4635775
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 16),
+                date = LocalDate(2026, 3, 16),
                 topicId = -1,
                 focusTimeQ1 = 948108 + 7200000,
                 focusTimeQ2 = 7715257,
@@ -250,7 +251,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 1710029
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 17),
+                date = LocalDate(2026, 3, 17),
                 topicId = -1,
                 focusTimeQ1 = 1673932 + 7200000,
                 focusTimeQ2 = 7368028,
@@ -259,7 +260,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 2811766
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 18),
+                date = LocalDate(2026, 3, 18),
                 topicId = -1,
                 focusTimeQ1 = 435688 + 7200000,
                 focusTimeQ2 = 9487983,
@@ -268,7 +269,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 162869
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 19),
+                date = LocalDate(2026, 3, 19),
                 topicId = -1,
                 focusTimeQ1 = 1579291 + 7200000,
                 focusTimeQ2 = 3743344,
@@ -277,7 +278,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 3443552
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 20),
+                date = LocalDate(2026, 3, 20),
                 topicId = -1,
                 focusTimeQ1 = 522247 + 7200000,
                 focusTimeQ2 = 7156785,
@@ -286,7 +287,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 3768831
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 21),
+                date = LocalDate(2026, 3, 21),
                 topicId = -1,
                 focusTimeQ1 = 310048 + 7200000,
                 focusTimeQ2 = 5901959,
@@ -295,7 +296,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 5470220
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 22),
+                date = LocalDate(2026, 3, 22),
                 topicId = -1,
                 focusTimeQ1 = 1200000 + 7200000,
                 focusTimeQ2 = 4000000,
@@ -304,7 +305,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 2000000
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 23),
+                date = LocalDate(2026, 3, 23),
                 topicId = -1,
                 focusTimeQ1 = 500000 + 7200000,
                 focusTimeQ2 = 8000000,
@@ -313,7 +314,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 1000000
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 24),
+                date = LocalDate(2026, 3, 24),
                 topicId = -1,
                 focusTimeQ1 = 2000000 + 7200000,
                 focusTimeQ2 = 2000000,
@@ -322,7 +323,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 3000000
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 25),
+                date = LocalDate(2026, 3, 25),
                 topicId = -1,
                 focusTimeQ1 = 0 + 7200000,
                 focusTimeQ2 = 10000000,
@@ -331,7 +332,7 @@ class HistoryAppWidget : GlanceAppWidget(), KoinComponent {
                 breakTime = 500000
             ),
             Stat(
-                date = LocalDate.of(2026, 3, 26),
+                date = LocalDate(2026, 3, 26),
                 topicId = -1,
                 focusTimeQ1 = 3000000 + 7200000,
                 focusTimeQ2 = 3000000,

@@ -17,12 +17,12 @@
 
 package org.nsh07.pomodoro.data
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import org.nsh07.pomodoro.utils.androidSdkVersionAtLeast
-import java.time.LocalDate
-import java.time.LocalTime
 
 /**
  * Interface for reading/writing statistics to the app's database. Ideally, writing should be done
@@ -64,7 +64,7 @@ class AppStatRepository(
 
     override suspend fun addFocusTime(topicId: Long, focusTime: Long) =
         withContext(ioDispatcher) {
-            val currentTime = LocalTime.now().toSecondOfDay()
+            val currentTime = localSeconds()
             val secondsInDay = 24 * 60 * 60
 
             val quarter = when (currentTime) {
@@ -75,7 +75,7 @@ class AppStatRepository(
             }
 
             addStatTimes(
-                date = LocalDate.now(),
+                date = localToday(),
                 topicId = topicId,
                 focusTimeQ1 = if (quarter == 1) focusTime else 0,
                 focusTimeQ2 = if (quarter == 2) focusTime else 0,
@@ -88,7 +88,7 @@ class AppStatRepository(
     override suspend fun addBreakTime(topicId: Long, breakTime: Long) =
         withContext(ioDispatcher) {
             addStatTimes(
-                date = LocalDate.now(),
+                date = localToday(),
                 topicId = topicId,
                 focusTimeQ1 = 0,
                 focusTimeQ2 = 0,
@@ -131,7 +131,7 @@ class AppStatRepository(
     }
 
     override fun getTodayStat(): Flow<Stat?> {
-        val currentDate = LocalDate.now()
+        val currentDate = localToday()
         return statDao.getStat(currentDate)
     }
 

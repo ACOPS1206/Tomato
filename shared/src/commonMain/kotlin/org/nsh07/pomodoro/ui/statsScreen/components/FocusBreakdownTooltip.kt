@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.ui.statsScreen.components
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -35,14 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import org.nsh07.pomodoro.data.Stat
 import org.nsh07.pomodoro.utils.millisecondsToHoursMinutes
-import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 @Composable
 fun FocusBreakdownTooltip(
     item: Stat,
     rankList: List<Int>,
-    dateFormat: DateTimeFormatter,
+    dateFormat: DateLabel,
     minutesFormat: String,
     hoursMinutesFormat: String,
     onDismissRequest: (() -> Unit)
@@ -75,7 +76,7 @@ fun FocusBreakdownTooltip(
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(
-                    text = item.date.format(dateFormat),
+                    text = item.date.label(dateFormat),
                     style = typography.titleSmall
                 )
                 Spacer(Modifier.height(4.dp))

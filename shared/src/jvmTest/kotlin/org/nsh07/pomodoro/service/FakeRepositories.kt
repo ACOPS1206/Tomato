@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.service
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +32,6 @@ import org.nsh07.pomodoro.data.StatRepository
 import org.nsh07.pomodoro.data.StatTime
 import org.nsh07.pomodoro.data.Topic
 import org.nsh07.pomodoro.data.TopicRepository
-import java.time.LocalDate
 
 /** In-memory [StatRepository] that records the totals written to it */
 class FakeStatRepository : StatRepository {

@@ -19,15 +19,9 @@ package org.nsh07.pomodoro.ui.settingsScreen.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import java.util.Locale
 
 @Composable
 expect fun LocaleBottomSheet(
     setShowSheet: (Boolean) -> Unit,
     modifier: Modifier = Modifier
-)
-
-data class AppLocale(
-    val locale: Locale,
-    val name: String
 )

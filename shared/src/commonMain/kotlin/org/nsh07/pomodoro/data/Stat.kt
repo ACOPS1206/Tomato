@@ -17,11 +17,12 @@
 
 package org.nsh07.pomodoro.data
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import androidx.compose.runtime.Immutable
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
-import java.time.LocalDate
 
 /**
  * Data class for storing the user's statistics in the app's database. This class stores the focus

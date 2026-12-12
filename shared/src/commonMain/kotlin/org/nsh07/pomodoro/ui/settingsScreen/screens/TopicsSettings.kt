@@ -19,6 +19,7 @@
 
 package org.nsh07.pomodoro.ui.settingsScreen.screens
 
+import org.nsh07.pomodoro.utils.formatLabel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -384,14 +385,14 @@ fun TopicsSettings(
                                 },
                                 supportingContent = {
                                     Text(
-                                        String.format(
+                                        formatLabel(
                                             summaryFormat,
-                                            String.format(minFormat, topic.focusTime / 60000),
-                                            String.format(
+                                            formatLabel(minFormat, topic.focusTime / 60000),
+                                            formatLabel(
                                                 minFormat,
                                                 topic.shortBreakTime / 60000
                                             ),
-                                            String.format(
+                                            formatLabel(
                                                 minFormat,
                                                 topic.longBreakTime / 60000
                                             ),

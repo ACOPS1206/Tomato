@@ -17,7 +17,8 @@
 
 package org.nsh07.pomodoro.data
 
-import androidx.annotation.RequiresApi
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy.Companion.IGNORE
@@ -25,7 +26,6 @@ import androidx.room3.OnConflictStrategy.Companion.REPLACE
 import androidx.room3.Query
 import androidx.room3.Transaction
 import kotlinx.coroutines.flow.Flow
-import java.time.LocalDate
 
 @Dao
 interface StatDao {
@@ -44,7 +44,6 @@ interface StatDao {
     /**
      * Adds the given times to the row for [date] and [topicId], creating it if it does not exist
      */
-    @RequiresApi(30)
     @Query(
         """
         INSERT INTO stat (date, topicId, focusTimeQ1, focusTimeQ2, focusTimeQ3, focusTimeQ4, breakTime)

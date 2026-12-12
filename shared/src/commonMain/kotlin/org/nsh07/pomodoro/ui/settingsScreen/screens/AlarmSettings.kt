@@ -17,6 +17,7 @@
 
 package org.nsh07.pomodoro.ui.settingsScreen.screens
 
+import org.nsh07.pomodoro.utils.formatLabel
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -67,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_LOWER_BOUND
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -441,7 +443,7 @@ fun AlarmSettings(
                             valueRange = 10f..5000f,
                             enabled = isPlus,
                             label = stringResource(Res.string.duration),
-                            trailingLabel = { String.format(msFormat, it.roundToInt()) },
+                            trailingLabel = { formatLabel(msFormat, it.roundToInt()) },
                             trailingIcon = { Icon(painterResource(Res.drawable.airwave), null) },
                             shape = middleListItemShape
                         ) { onAction(SettingsAction.SaveVibrationOnDuration(it.roundToLong())) }
@@ -452,7 +454,7 @@ fun AlarmSettings(
                             valueRange = 10f..5000f,
                             enabled = isPlus,
                             label = stringResource(Res.string.gap),
-                            trailingLabel = { String.format(msFormat, it.roundToInt()) },
+                            trailingLabel = { formatLabel(msFormat, it.roundToInt()) },
                             trailingIcon = { Icon(painterResource(Res.drawable.menu), null) },
                             shape = if (hasAmplitudeControl) middleListItemShape else bottomListItemShape
                         ) { onAction(SettingsAction.SaveVibrationOffDuration(it.roundToLong())) }

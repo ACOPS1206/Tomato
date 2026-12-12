@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.ui.statsScreen.viewModel
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.util.fastMaxBy
@@ -48,11 +50,6 @@ import org.nsh07.pomodoro.ui.Screen
 import org.nsh07.pomodoro.ui.settingsScreen.screens.sampleTopics
 import org.nsh07.pomodoro.utils.OS
 import org.nsh07.pomodoro.utils.currentOS
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
-import java.util.Locale
 
 /** A chart's scroll offset, as a fraction of its maximum, and its zoom factor. */
 data class ChartViewport(val scrollFraction: Float = 1f, val zoom: Float = 0f)
@@ -117,7 +114,7 @@ class StatsViewModel(
     val lastYearChartProducer = CartesianChartModelProducer()
     val lastYearXLabelKey = ExtraStore.Key<List<String>>()
 
-    private val yearDayFormatter = DateTimeFormatter.ofPattern("d MMM")
+    private val yearDayFormatter = DateLabel.SHORT
 
     val todayStat = statRepository
         .getTodayStat()
@@ -147,7 +144,7 @@ class StatsViewModel(
             lastWeekStatsFlow.collect { list ->
                 val reversed = list.reversed()
                 val keys = reversed.map {
-                    it.date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault())
+                    weekdayLabel(it.date.dayOfWeek, true)
                 }
                 val values = reversed.map { it.totalFocusTime() }
 
@@ -161,7 +158,7 @@ class StatsViewModel(
         viewModelScope.launch(Dispatchers.Default) {
             lastMonthStatsFlow.collect { list ->
                 val reversed = list.reversed()
-                val keys = reversed.map { it.date.dayOfMonth.toString() }
+                val keys = reversed.map { it.date.day.toString() }
                 val values = reversed.map { it.totalFocusTime() }
 
                 lastMonthChartProducer.runTransaction {
@@ -174,7 +171,7 @@ class StatsViewModel(
         viewModelScope.launch(Dispatchers.Default) {
             lastYearStatsFlow.collect { list ->
                 val reversed = list.reversed()
-                val keys = reversed.map { it.date.format(yearDayFormatter) }
+                val keys = reversed.map { it.date.label(yearDayFormatter) }
                 val values = reversed.map { it.totalFocusTime() }
 
                 lastYearChartProducer.runTransaction {
@@ -201,10 +198,7 @@ class StatsViewModel(
             .map { value ->
                 value.reversed().map {
                     Pair(
-                        it.date.dayOfWeek.getDisplayName(
-                            TextStyle.NARROW,
-                            Locale.getDefault()
-                        ),
+                        weekdayLabel(it.date.dayOfWeek, true),
                         listOf(it.focusTimeQ1, it.focusTimeQ2, it.focusTimeQ3, it.focusTimeQ4)
                     )
                 }
@@ -241,7 +235,7 @@ class StatsViewModel(
             .map { list ->
                 val reversedList = list.reversed()
                 buildList {
-                    repeat(reversedList.first().date.dayOfWeek.value - DayOfWeek.MONDAY.value) {
+                    repeat(reversedList.first().date.dayOfWeek.ordinal) {
                         add(null)
                     }
                     addAll(reversedList)
@@ -279,7 +273,7 @@ class StatsViewModel(
             .map { list ->
                 val reversedList = list.reversed()
                 buildList {
-                    repeat(reversedList.first().date.dayOfWeek.value - DayOfWeek.MONDAY.value) {
+                    repeat(reversedList.first().date.dayOfWeek.ordinal) {
                         add(null)
                     }
                     reversedList.indices.forEach {
@@ -323,10 +317,10 @@ class StatsViewModel(
                 sampleTopics.take(5).forEach { topic ->
                     topicRepository.insertTopic(topic)
 
-                    val today = LocalDate.now().plusDays(1)
+                    val today = localToday().plusDays(1)
                     var it = today.minusDays(365)
 
-                    while (it.isBefore(today)) {
+                    while (it < today) {
                         if ((0..10).random() > 2) {
                             statRepository.replaceStat(
                                 Stat(

@@ -22,6 +22,7 @@ import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 
+@androidx.room3.ConstructedBy(AppDatabaseConstructor::class)
 @Database(
     entities = [IntPreference::class, BooleanPreference::class, StringPreference::class, Stat::class, Topic::class],
     version = 3,
@@ -35,4 +36,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun statDao(): StatDao
     abstract fun topicDao(): TopicDao
     abstract fun systemDao(): SystemDao
+}
+
+@Suppress("KotlinNoActualForExpect")
+expect object AppDatabaseConstructor : androidx.room3.RoomDatabaseConstructor<AppDatabase> {
+    override fun initialize(): AppDatabase
 }

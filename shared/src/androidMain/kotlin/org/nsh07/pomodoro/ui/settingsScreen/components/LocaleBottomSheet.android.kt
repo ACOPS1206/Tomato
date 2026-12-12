@@ -184,3 +184,9 @@ actual fun LocaleBottomSheet(
         }
     }
 }
+
+
+data class AppLocale(
+    val locale: java.util.Locale,
+    val name: String
+)

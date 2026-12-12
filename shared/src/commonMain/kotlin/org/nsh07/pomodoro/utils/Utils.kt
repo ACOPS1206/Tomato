@@ -17,42 +17,23 @@
 
 package org.nsh07.pomodoro.utils
 
-import androidx.annotation.ChecksSdkIntAtLeast
-import java.util.Locale
-import java.util.concurrent.TimeUnit
+fun millisecondsToStr(t: Long): String =
+    (t / 60000).toString().padStart(2, '0') + ":" + (t / 1000 % 60).toString().padStart(2, '0')
 
-fun millisecondsToStr(t: Long): String {
-    return String.format(
-        Locale.getDefault(),
-        "%02d:%02d",
-        TimeUnit.MILLISECONDS.toMinutes(t),
-        TimeUnit.MILLISECONDS.toSeconds(t) % TimeUnit.MINUTES.toSeconds(1)
-    )
-}
+fun millisecondsToHours(t: Long, format: String = "%dh") = formatLabel(format, t / 3600000)
+fun millisecondsToMinutes(t: Long, format: String = "%dm") = formatLabel(format, t / 60000)
+fun millisecondsToHoursMinutes(t: Long, format: String = $$"%1$dh %2$dm") =
+    formatLabel(format, t / 3600000, t / 60000 % 60)
 
-fun millisecondsToHours(t: Long, format: String = "%dh"): String {
-    return String.format(
-        Locale.getDefault(),
-        format,
-        TimeUnit.MILLISECONDS.toHours(t)
-    )
-}
-
-fun millisecondsToMinutes(t: Long, format: String = "%dm"): String {
-    return String.format(
-        Locale.getDefault(),
-        format,
-        TimeUnit.MILLISECONDS.toMinutes(t)
-    )
-}
-
-fun millisecondsToHoursMinutes(t: Long, format: String = $$"%1$dh %2$dm"): String {
-    return String.format(
-        Locale.getDefault(),
-        format,
-        TimeUnit.MILLISECONDS.toHours(t),
-        TimeUnit.MILLISECONDS.toMinutes(t) % TimeUnit.HOURS.toMinutes(1)
-    )
+private val field = Regex("""%(?:(\d+)\$)?[ds%]""")
+fun formatLabel(pattern: String, vararg values: Any): String {
+    var next = 0
+    return field.replace(pattern) {
+        if (it.value == "%%") "%" else {
+            val index = it.groupValues[1].toIntOrNull()?.minus(1) ?: next++
+            values.getOrNull(index)?.toString() ?: it.value
+        }
+    }
 }
 
 fun <T> MutableList<T>.onBack() {
@@ -70,7 +51,6 @@ fun <T> MutableList<T>.onTopLevelNavigate(screen: T) {
  * @param version SDK version code
  * @return false if device is not running Android or SDK version is lower than [version], else true
  */
-@ChecksSdkIntAtLeast(parameter = 0)
 expect fun androidSdkVersionAtLeast(version: Int): Boolean
 
 expect fun androidDeviceManufacturerIs(manufacturer: String): Boolean
@@ -91,7 +71,7 @@ expect fun getDefaultAlarmTone(): String?
 expect fun logError(tag: String, message: String): Int
 
 enum class OS {
-    ANDROID, LINUX, WINDOWS, MACOS
+    ANDROID, LINUX, WINDOWS, MACOS, IOS
 }
 
 expect val currentOS: OS

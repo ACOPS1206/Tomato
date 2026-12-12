@@ -17,6 +17,8 @@
 
 package org.nsh07.pomodoro.ui.statsScreen.components
 
+import kotlinx.datetime.*
+import org.nsh07.pomodoro.utils.dates.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,12 +60,6 @@ import androidx.compose.ui.util.fastMaxBy
 import org.nsh07.pomodoro.data.Stat
 import org.nsh07.pomodoro.data.Topic
 import org.nsh07.pomodoro.ui.theme.TomatoTheme
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.time.format.TextStyle
-import java.util.Locale
 
 val HEATMAP_CELL_SIZE = 28.dp
 val HEATMAP_CELL_GAP = 2.dp
@@ -97,20 +93,17 @@ fun HeatmapWithWeekLabels(
         data.fastMaxBy { it?.totalFocusTime() ?: 0 }?.totalFocusTime() ?: 0
     }
 ) {
-    val locale = LocalLocaleList.current.firstOrNull()?.platformLocale ?: Locale.US
+    val locale = LocalLocaleList.current
     val shapes = shapes
 
     val daysOfWeek = remember(locale) {
         DayOfWeek.entries.map {
-            it.getDisplayName(
-                TextStyle.NARROW,
-                locale
-            )
+            weekdayLabel(it, true)
         }
     } // Names of the 7 days of the week in the current locale
 
     val dateFormat = remember(locale) {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)
+        DateLabel.LONG
     }
 
     var activeTooltipIndex by remember { mutableIntStateOf(-1) }
@@ -143,7 +136,7 @@ fun HeatmapWithWeekLabels(
         ) {
             itemsIndexed(
                 items = data,
-                key = { index, it -> it?.date?.toEpochDay() ?: index.toString() },
+                key = { index, it -> it?.date?.toEpochDays() ?: index.toString() },
                 contentType = { _, it -> if (it == null) "spacer" else "cell" }
             ) { index, it ->
                 if (it == null) {
@@ -197,7 +190,7 @@ fun HeatmapWithWeekLabels(
 @Preview
 @Composable
 fun HeatmapWithWeekLabelsPreview() {
-    val startDate = LocalDate.of(2024, 1, 1) // Monday
+    val startDate = LocalDate(2024, 1, 1) // Monday
     val sampleData = remember {
         buildList {
             (0..93).forEach { index ->
