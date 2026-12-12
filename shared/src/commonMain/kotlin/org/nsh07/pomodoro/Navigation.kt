@@ -19,6 +19,8 @@ package org.nsh07.pomodoro
 
 import org.nsh07.pomodoro.ui.Screen
 import org.nsh07.pomodoro.ui.SettingsNavItem
+import org.nsh07.pomodoro.utils.OS
+import org.nsh07.pomodoro.utils.currentOS
 import tomato.shared.generated.resources.Res
 import tomato.shared.generated.resources.alarm
 import tomato.shared.generated.resources.alarm_sound
@@ -44,6 +46,7 @@ val settingsScreens = listOf(
         Res.drawable.timer_filled,
         Res.string.timer,
         listOf(Res.string.durations, Res.string.dnd, Res.string.always_on_display)
+            .filter { currentOS != OS.IOS || it != Res.string.dnd }
     ),
     SettingsNavItem(
         Screen.Settings.Topics,
@@ -60,7 +63,7 @@ val settingsScreens = listOf(
             Res.string.sound,
             Res.string.vibrate,
             Res.string.media_volume_for_alarm
-        )
+        ).filter { currentOS != OS.IOS || it != Res.string.media_volume_for_alarm }
     ),
     SettingsNavItem(
         Screen.Settings.Appearance,

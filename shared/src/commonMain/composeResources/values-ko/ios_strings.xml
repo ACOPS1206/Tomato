@@ -1,4 +1,5 @@
 <resources>
     <string name="ios_system_settings">시스템 설정</string>
     <string name="ios_system_settings_desc">iOS 설정에서 Tomato 권한 관리</string>
+    <string name="ios_default_alarm">기본 알람음</string>
 </resources>

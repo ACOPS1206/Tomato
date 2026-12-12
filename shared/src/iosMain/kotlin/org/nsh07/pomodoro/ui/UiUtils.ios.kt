@@ -9,6 +9,9 @@ import io.github.vinceglb.filekit.*
 import io.github.vinceglb.filekit.dialogs.*
 import kotlinx.coroutines.*
 import org.nsh07.pomodoro.host
+import org.jetbrains.compose.resources.stringResource
+import tomato.shared.generated.resources.Res
+import tomato.shared.generated.resources.ios_default_alarm
 import org.nsh07.pomodoro.ui.settingsScreen.viewModel.SettingsAction
 
 @Composable
@@ -41,6 +44,10 @@ actual fun rememberRingtonePickerLauncherCallback(
 }
 
 @Composable
-actual fun rememberRingtoneNameProviderCallback(): suspend (String?) -> String = {
-    it?.substringAfterLast('/') ?: "Default"
+actual fun rememberRingtoneNameProviderCallback(): suspend (String?) -> String {
+    val defaultName = stringResource(Res.string.ios_default_alarm)
+    return { uri ->
+        if (uri == null || uri == "default") defaultName
+        else uri.substringAfterLast('/').replace(Regex("^[0-9a-fA-F-]{36}-"), "")
+    }
 }
