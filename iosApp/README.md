@@ -23,15 +23,14 @@ The iOS settings card uses shared Material 3 components and English/Korean resou
 Start a finite Pomodoro with Tomato in the foreground. Allow Live Activities for Tomato in Settings.
 The app still supports iOS 16.0. The bundled TomatoIsland WidgetKit extension requires iOS 16.2 or later.
 Keep and sign the embedded extension when installing the IPA. Its identifier must remain a child of the app identifier.
-On iOS 17+, Reset, Pause/Resume and Skip use LiveActivityIntent in the app process. Earlier releases open Tomato on tap.
-Reset resets the entire session, as it does in the app. Infinite focus does not start a countdown activity.
+On iOS 17+, Pause/Resume and Skip use LiveActivityIntent in the app process. Earlier releases open Tomato on tap.
+Infinite focus does not start a countdown activity.
 
-The extension uses Google Sans Flex from the app resources. Custom focus colours come from the Compose theme.
-The countdown uses the system timer. During foreground use, snapshots refresh on commands and about every 30 seconds.
-After 42 seconds without a new snapshot, the stale presentation uses system time-based progress.
-WidgetKit controls when to render changes. Continuous waves and press animations in the [interactive HTML](Design/Tomato-Island-Live-v5.html)
-are a design reference. The native widget draws the wave at each update. When the app is suspended, iOS can show
-zero until Tomato runs again and ends the activity. Local notification delivery is independent of the widget.
+The Lock Screen and expanded island use a system countdown, a linear progress bar and capsule buttons.
+The compact and minimal island use a symbol for the current session or paused state. The countdown and
+remaining progress use the same deadline and update through SwiftUI while Tomato is suspended.
+The [HTML demo](Design/Tomato-Native-Timer-Demo.html) shows the interaction and layout.
+Local notification delivery is independent of the widget.
 
 ### Verification
 

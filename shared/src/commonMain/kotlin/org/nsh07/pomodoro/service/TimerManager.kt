@@ -145,7 +145,7 @@ class TimerManager(
     }
 
     /** Time left in the current interval. Negative once the interval is over. */
-    private fun remainingInInterval(): Long {
+    internal fun remainingInInterval(): Long {
         val currentTopic = stateRepository.currentTopic.value
         val timerState = _timerState.value
         val elapsed = elapsedInInterval()

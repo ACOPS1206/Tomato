@@ -17,7 +17,6 @@ if [[ "$mode" == "ipa" ]]; then
   app="$PWD/build/device/Build/Products/$configuration-iphoneos/Tomato.app"
   test -f "$app/Tomato"
   test -f "$app/PlugIns/TomatoIsland.appex/TomatoIsland"
-  test -f "$app/PlugIns/TomatoIsland.appex/google_sans_flex.ttf"
   /usr/libexec/PlistBuddy -c "Print :NSSupportsLiveActivities" "$app/Info.plist" | grep true
   archs=$(xcrun lipo -archs "$app/Tomato")
   echo "Device executable architectures: $archs"

@@ -62,15 +62,12 @@ targets:
     sources:
       - path: Island
       - path: Shared
-      - path: ../shared/src/commonMain/composeResources/font/google_sans_flex.ttf
-        buildPhase: resources
     info:
       path: IslandInfo.plist
       properties:
         CFBundleDisplayName: Tomato Timer
         CFBundleShortVersionString: "2.0.1"
         CFBundleVersion: "40"
-        UIAppFonts: [google_sans_flex.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

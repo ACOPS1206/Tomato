@@ -32,12 +32,11 @@ class IosTimer(private val manager: TimerManager, private val state: StateReposi
     private val scope = MainScope()
     private var timeout: Job? = null
     private val actions = Mutex()
-    private var lastUpdate = 0L
 
     init {
         scope.launch {
             manager.awaitRestore()
-            manager.startLoopIfRunning(scope, ::tick, { expire() }, { publish() }, {})
+            manager.startLoopIfRunning(scope, { _, _, _ -> }, { expire() }, { publish() }, {})
             publish()
         }
     }
@@ -45,14 +44,10 @@ class IosTimer(private val manager: TimerManager, private val state: StateReposi
     private fun publish() {
         val s = state.timerState.value
         val finite = !(s.timerMode == TimerMode.FOCUS && s.infiniteFocus)
-        lastUpdate = nowMillis()
+        val remaining = if (s.timerRunning) manager.remainingInInterval() else state.time.value
         host.publishTimer(s.timerMode.name, s.timerRunning, s.totalTime / 1000.0,
-            state.time.value.coerceAtLeast(0L) / 1000.0, s.currentFocusCount,
+            remaining.coerceAtLeast(0L) / 1000.0, s.currentFocusCount,
             s.totalFocusCount, finite && s.sessionActive && !s.alarmRinging)
-    }
-
-    private suspend fun tick(time: Long, notification: Boolean, widget: Boolean) {
-        if (time > 0 && nowMillis() - lastUpdate >= 30000) publish()
     }
 
     fun refresh() {
@@ -110,7 +105,7 @@ class IosTimer(private val manager: TimerManager, private val state: StateReposi
     }
 
     private fun toggle() {
-        manager.toggleTimer(scope, {}, { host.requestNotifications() }, ::tick,
+        manager.toggleTimer(scope, {}, { host.requestNotifications() }, { _, _, _ -> },
             { expire() }, { publish() }, {}, {})
     }
 

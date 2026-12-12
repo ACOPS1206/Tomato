@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5ef">
+<title>Tomato — iOS 타이머 데모</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #20241e;
+    --muted: #61695c;
+    --paper: #f4f5ef;
+    --line: #dce0d5;
+    --accent: #c9ec9c;
+    --action: #21271b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", system-ui, sans-serif;
+  }
+  button, select { font: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid #729f58; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .layout {
+    width: min(1016px, calc(100% - 64px)); margin: 0 auto; min-height: 100svh;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(328px, 440px);
+    align-items: center; gap: clamp(40px, 7vw, 96px); padding: 40px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: #47533f; font-size: 16px; font-weight: 760; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+    background: #dceacb; color: #456133;
+  }
+  .brand-mark i { position: relative; width: 14px; height: 14px; border: 1.8px solid; border-radius: 50%; }
+  .brand-mark i::after {
+    content: ""; position: absolute; left: 50%; top: 2px; width: 4px; height: 4px;
+    border-left: 1.5px solid; border-bottom: 1.5px solid;
+  }
+  h1 { margin: 20px 0 12px; font-size: clamp(34px, 4.8vw, 65px); font-weight: 760; letter-spacing: -.068em; line-height: 1.06; }
+  .intro { color: var(--muted); margin: 0; line-height: 1.6; font-size: 15px; word-break: keep-all; }
+  .controls { margin-top: 32px; display: grid; gap: 15px; }
+  .views {
+    display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px;
+    padding: 4px; border-radius: 14px; background: #e7e9e0;
+  }
+  .views button {
+    min-height: 44px; color: #475144; border: 0; background: transparent;
+    border-radius: 10px; padding: 0 3px; font-size: 14px; font-weight: 700; white-space: nowrap;
+  }
+  .views button[aria-pressed="true"] { background: #fff; color: #212820; box-shadow: 0 1px 3px #17241417; }
+  .options {
+    display: flex; align-items: center; gap: 9px; justify-content: space-between;
+    padding-top: 14px; border-top: 1px solid var(--line);
+  }
+  .options button, select {
+    color: #303b2c; background: transparent; border: 1px solid #cdd3c5; border-radius: 100px;
+    font-size: 13px; font-weight: 650; min-height: 44px; padding: 0 12px;
+  }
+  select { max-width: 150px; padding-right: 8px; }
+  .options button:hover, select:hover { background: #e7ecdf; }
+  .phone {
+    width: min(100%, 382px); justify-self: center; height: clamp(470px, 79vh, 690px);
+    isolation: isolate; position: relative; overflow: hidden; border-radius: 53px;
+    border: 8px solid #202321; color: white;
+    background:
+      radial-gradient(ellipse at 63% 91%, #b5c2a2 0%, transparent 49%),
+      radial-gradient(ellipse at 92% 56%, #677968 0%, transparent 50%),
+      radial-gradient(ellipse at -35% 56%, #515e7b 0%, transparent 64%),
+      linear-gradient(155deg,#182730 10%,#2a413e 57%,#839782 100%);
+    box-shadow: 0 0 0 1px #424744, 0 25px 52px #25382529;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    left: -65%; right: -50%; top: 50%; height: 62%;
+    background: linear-gradient(120deg,#1726264a,#b4bda3c2 50%,#bdc6a934 70%);
+    border-radius: 47% 41% 0 0 / 38% 38% 0 0; transform: rotate(-22deg);
+    box-shadow: 0 -40px 115px #172c2552;
+  }
+  .phone[data-view="lock"] { background-color: #334747; }
+  .status {
+    position: absolute; left: 23px; right: 22px; top: 20px; display: flex; justify-content: space-between;
+    align-items: center; font-size: 12px; font-weight: 680; pointer-events: none;
+  }
+  .battery { position: relative; width: 19px; height: 10px; border: 1px solid #fff9; border-radius: 3px; }
+  .battery::before { content: ""; position: absolute; background: #fff; inset: 1px 3px 1px 1px; border-radius: 1px; }
+  .battery::after { content: ""; position: absolute; right: -3px; top: 3px; width: 1px; height: 3px; background: #fff9; }
+  .cutout { position: absolute; top: 11px; left: 50%; translate: -50%; width: 113px; height: 34px; border-radius: 40px; background: #090a0a; }
+  .island {
+    position: absolute; z-index: 1; left: 50%; top: 11px; translate: -50%;
+    width: calc(100% - 18px); min-height: 133px; border-radius: 34px;
+    background: #090a0a; box-shadow: 0 10px 20px #0003;
+    transition: width .33s cubic-bezier(.2,.8,.25,1), border-radius .33s;
+  }
+  .phone[data-view="compact"] .island { min-height: 34px; width: 199px; border-radius: 40px; }
+  .compact-toggle {
+    height: 34px; width: 100%; border: 0; border-radius: inherit; background: none;
+    padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+    color: var(--accent); font-size: 13px; font-weight: 730; font-variant-numeric: tabular-nums;
+  }
+  .compact-toggle .icon { font-size: 14px; width: 20px; text-align: center; }
+  .activity { padding: 17px 17px 14px; }
+  .activity-top { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 660; color: var(--accent); }
+  .activity-top button {
+    margin-left: auto; border: 0; color: #ddd; background: transparent;
+    border-radius: 25px; font-size: 19px; width: 32px; height: 30px; line-height: 1;
+  }
+  .activity-top .round { margin-left: auto; color: #FFFFFF97; }
+  .activity-top .round + button { margin-left: 0; }
+  .timer-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0 12px; }
+  .countdown { font-size: clamp(37px,7vw,45px); font-weight: 610; letter-spacing: -.065em; line-height: 1; }
+  .actions { display: flex; gap: 8px; }
+  .actions button {
+    color: #f4f5ee; background: #242625; border: 0; border-radius: 100px; min-height: 44px; min-width: 44px;
+    padding: 0 14px; display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; font-size: 13px; font-weight: 700; white-space: nowrap;
+    transition: filter .15s, transform .15s;
+  }
+  .actions button:first-child { background: var(--accent); color: var(--action); }
+  .actions button:active { filter: brightness(.85); transform: scale(.95); }
+  .pause-icon { display: inline-block; width: 10px; height: 12px; border-inline: 3px solid; border-radius: 1px; }
+  .play-icon { display: inline-block; width: 10px; height: 12px; background: currentColor; clip-path: polygon(0 0,100% 50%,0 100%); }
+  .skip-icon { display: inline-block; width: 12px; height: 12px; background: currentColor; clip-path: polygon(0 0,75% 50%,75% 0,100% 0,100% 100%,75% 100%,75% 50%,0 100%); }
+  .progress { height: 4px; border-radius: 99px; background: #434644; overflow: hidden; }
+  .progress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; }
+  .lock-clock { position: absolute; top: 13%; left: 0; right: 0; text-align: center; color: #eef4e0; }
+  .date { font-size: 13px; font-weight: 680; color: #f0f5e5; }
+  .clock { display: block; font-size: clamp(70px, 11vw, 99px); font-weight: 640; letter-spacing: -.079em; line-height: 1.12; }
+  .lock-card {
+    position: absolute; bottom: 44px; left: 12px; right: 12px; border-radius: 27px;
+    background: #141b17ee; border: 1px solid #e3ebd51b; color: white;
+  }
+  .lock-card .activity-top { min-height: 24px; }
+  .app-name { color: #e7eddf; font-weight: 760; }
+  .lock-card .timer-row { margin: 9px 0 12px; }
+  .phone .home-indicator {
+    pointer-events: none; position: absolute; width: 105px; height: 4px; border-radius: 50px;
+    left: 50%; translate: -50%; bottom: 10px; background: #ffffffe0;
+  }
+  @media(max-width: 760px) {
+    .layout { width: min(440px,calc(100% - 32px)); grid-template-columns: 1fr; gap: 22px; padding: 25px 0 30px; }
+    h1 { margin: 11px 0 8px; font-size: clamp(32px,9vw,44px); }
+    .intro { font-size: 13px; }
+    .controls { margin-top: 17px; gap: 10px; }
+    .options { padding-top: 0; border-top: 0; }
+    .phone { height: clamp(356px,58svh,520px); border-radius: 44px; width: min(100%, 360px); }
+  }
+  @media(max-width: 380px) {
+    .layout { width: calc(100% - 22px); }
+    .activity { padding-inline: 13px; }
+    .actions { gap: 4px; }
+    .actions button { padding: 0 10px; font-size: 12px; }
+    .options button, select { padding-inline: 8px; }
+    .status { left: 12px; right: 11px; }
+  }
+  @media(prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="layout">
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i></span>Tomato</div>
+    <h1>iOS 타이머 데모</h1>
+    <p class="intro">다이나믹 아일랜드와 잠금 화면에서 타이머를 조작해 보세요.</p>
+    <div class="controls">
+      <nav class="views" aria-label="표시 모드">
+        <button type="button" data-view="compact" aria-pressed="false">접힌 상태</button>
+        <button type="button" data-view="expanded" aria-pressed="true">펼친 상태</button>
+        <button type="button" data-view="lock" aria-pressed="false">잠금 화면</button>
+      </nav>
+      <div class="options">
+        <select id="session" aria-label="타이머 구간">
+          <option value="0">집중 · 25분</option>
+          <option value="1">짧은 휴식 · 5분</option>
+          <option value="2">긴 휴식 · 15분</option>
+        </select>
+        <button type="button" id="near-end">완료 5초 전</button>
+      </div>
+    </div>
+  </header>
+  <div class="phone" id="phone" data-view="expanded" aria-label="iPhone 화면 미리보기">
+    <div class="status" aria-hidden="true"><span>9:41</span><span class="battery"></span></div>
+    <div class="cutout" aria-hidden="true"></div>
+    <div class="lock-clock" id="lock-clock" hidden aria-hidden="true">
+      <span class="date">12월 13일 일요일</span><span class="clock">9:41</span>
+    </div>
+    <section class="island" id="island" aria-label="다이나믹 아일랜드">
+      <button type="button" class="compact-toggle" id="compact" aria-label="아일랜드 펼치기" hidden>
+        <span class="icon" aria-hidden="true"></span><span id="compact-time"></span>
+      </button>
+    </section>
+    <section class="lock-card" id="lock-card" aria-label="잠금 화면 타이머" hidden></section>
+    <div class="home-indicator" aria-hidden="true"></div>
+  </div>
+</main>
+<template id="activity-template">
+  <div class="activity">
+    <div class="activity-top">
+      <span class="app-name">Tomato</span><span class="separator" aria-hidden="true">·</span>
+      <span class="state" role="status"></span><span class="round"></span>
+      <button type="button" id="collapse" aria-label="아일랜드 접기">⌃</button>
+    </div>
+    <div class="timer-row">
+      <span class="countdown" role="timer"></span>
+      <div class="actions">
+        <button type="button" id="toggle"></button>
+        <button type="button" id="skip" aria-label="건너뛰기"><i class="skip-icon" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="progress" role="progressbar" aria-label="남은 시간 비율"><span></span></div>
+  </div>
+</template>
+<script>
+  const sessions = [
+    { name: '집중', icon: '◎', seconds: 25 * 60 },
+    { name: '짧은 휴식', icon: '☕︎', seconds: 5 * 60 },
+    { name: '긴 휴식', icon: '☾', seconds: 15 * 60 }
+  ];
+  const phone = document.getElementById('phone');
+  const island = document.getElementById('island');
+  const compact = document.getElementById('compact');
+  const lockCard = document.getElementById('lock-card');
+  const lockClock = document.getElementById('lock-clock');
+  const picker = document.getElementById('session');
+  const views = Array.from(document.querySelectorAll('.views button'));
+  const template = document.getElementById('activity-template');
+  const activity = template.content.firstElementChild.cloneNode(true);
+  const state = activity.querySelector('.state');
+  const round = activity.querySelector('.round');
+  const collapse = activity.querySelector('#collapse');
+  const countdown = activity.querySelector('.countdown');
+  const toggle = activity.querySelector('#toggle');
+  const skip = activity.querySelector('#skip');
+  const progress = activity.querySelector('.progress');
+  const fill = progress.firstElementChild;
+  let screen = 'expanded';
+  let selected = 0;
+  let cycle = 1;
+  let remaining = (18 * 60 + 42) * 1000;
+  let deadline = Date.now() + remaining;
+  let status = 'running';
+
+  function renderTime() {
+    const seconds = Math.ceil(remaining / 1000);
+    const text = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+    if (countdown.textContent !== text) {
+      countdown.textContent = text;
+      document.getElementById('compact-time').textContent = text;
+    }
+    const ratio = remaining / (sessions[selected].seconds * 1000);
+    fill.style.transform = 'scaleX(' + ratio + ')';
+    progress.setAttribute('aria-valuenow', Math.round(ratio * 100));
+  }
+
+  function renderStatus() {
+    const session = sessions[selected];
+    state.textContent = status === 'done' ? '완료' : status === 'paused' ? session.name + ' · 일시정지' : session.name;
+    round.textContent = cycle + ' / 4';
+    compact.querySelector('.icon').textContent = status === 'done' ? '✓' : status === 'paused' ? 'Ⅱ' : session.icon;
+    const icon = status === 'running' ? 'pause' : 'play';
+    const label = status === 'running' ? '일시정지' : status === 'paused' ? '재개' : '다음';
+    toggle.innerHTML = '<i class="' + icon + '-icon" aria-hidden="true"></i>' + label;
+    picker.value = selected;
+    renderTime();
+  }
+
+  function show(view) {
+    screen = view;
+    phone.dataset.view = view;
+    views.forEach(button => button.setAttribute('aria-pressed', button.dataset.view === view));
+    compact.hidden = view !== 'compact';
+    island.hidden = view === 'lock';
+    lockCard.hidden = view !== 'lock';
+    lockClock.hidden = view !== 'lock';
+    activity.hidden = view === 'compact';
+    collapse.hidden = view !== 'expanded';
+    (view === 'lock' ? lockCard : island).append(activity);
+  }
+
+  function updateTime() {
+    if (status !== 'running') return;
+    remaining = Math.max(0, deadline - Date.now());
+    if (remaining === 0) {
+      status = 'done';
+      renderStatus();
+    } else {
+      renderTime();
+    }
+  }
+
+  function begin(index, milliseconds = sessions[index].seconds * 1000) {
+    selected = index;
+    remaining = milliseconds;
+    deadline = Date.now() + remaining;
+    status = 'running';
+    renderStatus();
+  }
+
+  function advance() {
+    if (selected === 0) {
+      begin(cycle === 4 ? 2 : 1);
+    } else {
+      cycle = cycle === 4 ? 1 : cycle + 1;
+      begin(0);
+    }
+  }
+
+  toggle.addEventListener('click', () => {
+    updateTime();
+    if (status === 'done') {
+      advance();
+      return;
+    }
+    if (status === 'running') {
+      status = 'paused';
+    } else {
+      deadline = Date.now() + remaining;
+      status = 'running';
+    }
+    renderStatus();
+  });
+  skip.addEventListener('click', advance);
+  picker.addEventListener('change', () => {
+    cycle = Number(picker.value) === 2 ? 4 : 1;
+    begin(Number(picker.value));
+  });
+  document.getElementById('near-end').addEventListener('click', () => begin(selected, 5000));
+  views.forEach(button => button.addEventListener('click', () => show(button.dataset.view)));
+  compact.addEventListener('click', () => { show('expanded'); collapse.focus(); });
+  collapse.addEventListener('click', () => { show('compact'); compact.focus(); });
+  show(screen);
+  renderStatus();
+  setInterval(updateTime, 120);
+  document.addEventListener('visibilitychange', updateTime);
+</script>
+</body>
+</html>

@@ -40,6 +40,13 @@ enum IslandSmoke {
             if mode.isEmpty && list.isEmpty { return "" }
             if let activity = list.first, list.count == 1,
                activity.content.state.mode == mode, activity.content.state.running == running {
+                let state = activity.content.state
+                let receivedDeadline = activity.content.staleDate
+                guard state.remaining > 0, state.remaining <= state.duration,
+                      receivedDeadline == (running ? state.deadline : nil) else {
+                    throw NSError(domain: "IslandSmoke", code: 2,
+                        userInfo: [NSLocalizedDescriptionKey: "Invalid countdown snapshot for \(mode)"])
+                }
                 return activity.attributes.token
             }
             try await Task.sleep(nanoseconds: 150_000_000)
