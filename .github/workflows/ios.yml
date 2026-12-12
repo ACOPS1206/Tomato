@@ -12,6 +12,10 @@ jobs:
   ios:
     runs-on: macos-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [ipa, test]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -29,16 +33,19 @@ jobs:
         run: command -v xcodegen || brew install xcodegen
       - run: xcodebuild -version && ./gradlew --version
       - name: Build unsigned arm64 iPhone IPA
+        if: matrix.mode == 'ipa'
         run: bash iosApp/build.sh ipa
       - uses: actions/upload-artifact@v6
+        if: matrix.mode == 'ipa'
         with:
           name: Tomato-iOS
           path: iosApp/build/Tomato-iOS-unsigned.ipa
           if-no-files-found: error
       - name: Build and launch on simulator
+        if: matrix.mode == 'test'
         run: bash iosApp/build.sh test
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: always() && matrix.mode == 'test'
         with:
           name: Tomato-iOS-simulator
           path: iosApp/build/Tomato-simulator.png

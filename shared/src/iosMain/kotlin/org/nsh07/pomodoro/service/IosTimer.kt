@@ -2,6 +2,9 @@ package org.nsh07.pomodoro.service
 
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.nsh07.pomodoro.ui.timerScreen.viewModel.TimerMode
 import org.nsh07.pomodoro.data.StateRepository
 import org.nsh07.pomodoro.host
 import org.nsh07.pomodoro.ui.timerScreen.viewModel.TimerAction
@@ -28,33 +31,85 @@ internal object SessionStore : TimerStateStore {
 class IosTimer(private val manager: TimerManager, private val state: StateRepository) : TimerHelper {
     private val scope = MainScope()
     private var timeout: Job? = null
+    private val actions = Mutex()
+    private var lastUpdate = 0L
+
     init {
         scope.launch {
             manager.awaitRestore()
-            manager.startLoopIfRunning(scope, { _, _, _ -> }, { expire() }, {}, {})
+            manager.startLoopIfRunning(scope, ::tick, { expire() }, { publish() }, {})
+            publish()
+        }
+    }
+
+    private fun publish() {
+        val s = state.timerState.value
+        val finite = !(s.timerMode == TimerMode.FOCUS && s.infiniteFocus)
+        lastUpdate = nowMillis()
+        host.publishTimer(s.timerMode.name, s.timerRunning, s.totalTime / 1000.0,
+            state.time.value.coerceAtLeast(0L) / 1000.0, s.currentFocusCount,
+            s.totalFocusCount, finite && s.sessionActive && !s.alarmRinging)
+    }
+
+    private suspend fun tick(time: Long, notification: Boolean, widget: Boolean) {
+        if (time > 0 && nowMillis() - lastUpdate >= 30000) publish()
+    }
+
+    fun refresh() {
+        scope.launch {
+            manager.awaitRestore()
+            actions.withLock {
+                manager.expireIntervalIfDue({ expire() }, {}, {})
+                publish()
+            }
+        }
+    }
+
+    suspend fun control(command: String) = withContext(Dispatchers.Main) {
+        manager.awaitRestore()
+        actions.withLock {
+            val expired = manager.expireIntervalIfDue({ expire() }, {}, {})
+            val s = state.timerState.value
+            if (!expired && s.sessionActive && !s.alarmRinging) {
+                when (command) {
+                    "pause" -> if (s.timerRunning) toggle()
+                    "resume" -> if (!s.timerRunning) toggle()
+                    "reset" -> handle(TimerAction.ResetTimer)
+                    "skip" -> handle(TimerAction.SkipTimer(true))
+                    else -> Unit
+                }
+            }
+            publish()
         }
     }
 
     override fun onAction(action: TimerAction) {
         scope.launch {
             manager.awaitRestore()
-            when (action) {
-                TimerAction.ResetTimer -> { silence(); manager.resetTimer {} }
-                is TimerAction.SkipTimer -> manager.skipTimer({ silence() }, {}, {})
-                TimerAction.UndoReset -> manager.undoReset()
-                TimerAction.ToggleTimer -> toggle()
-                TimerAction.StopAlarm -> {
-                    silence()
-                    if (state.currentTopic.value.autostartNextSession && !state.timerState.value.timerRunning) toggle()
-                }
-                else -> Unit
+            actions.withLock {
+                handle(action)
+                publish()
             }
         }
     }
 
+    private suspend fun handle(action: TimerAction) {
+        when (action) {
+            TimerAction.ResetTimer -> { silence(); manager.resetTimer {} }
+            is TimerAction.SkipTimer -> manager.skipTimer({ silence() }, {}, {})
+            TimerAction.UndoReset -> manager.undoReset()
+            TimerAction.ToggleTimer -> toggle()
+            TimerAction.StopAlarm -> {
+                silence()
+                if (state.currentTopic.value.autostartNextSession && !state.timerState.value.timerRunning) toggle()
+            }
+            else -> Unit
+        }
+    }
+
     private fun toggle() {
-        manager.toggleTimer(scope, {}, { host.requestNotifications() }, { _, _, _ -> },
-            { expire() }, {}, {}, {})
+        manager.toggleTimer(scope, {}, { host.requestNotifications() }, ::tick,
+            { expire() }, { publish() }, {}, {})
     }
 
     private fun expire() {

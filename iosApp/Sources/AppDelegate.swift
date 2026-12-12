@@ -4,9 +4,11 @@ import TomatoKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    static let host = IOSHost()
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         IOSHost.applyPendingRestore()
         UNUserNotificationCenter.current().delegate = self
+        RootKt.bootstrap(platform: Self.host)
         return true
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
@@ -15,7 +17,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 }
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
-    private let host = IOSHost()
+    private let host = AppDelegate.host
+    func sceneDidBecomeActive(_ scene: UIScene) { RootKt.refreshActivity() }
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)

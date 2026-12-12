@@ -16,6 +16,9 @@ if [[ "$mode" == "ipa" ]]; then
   xcodebuild -jobs 2 -project Tomato.xcodeproj -scheme Tomato -configuration "$configuration" -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build/device" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= ENABLE_DEBUG_DYLIB=NO build
   app="$PWD/build/device/Build/Products/$configuration-iphoneos/Tomato.app"
   test -f "$app/Tomato"
+  test -f "$app/PlugIns/TomatoIsland.appex/TomatoIsland"
+  test -f "$app/PlugIns/TomatoIsland.appex/google_sans_flex.ttf"
+  /usr/libexec/PlistBuddy -c "Print :NSSupportsLiveActivities" "$app/Info.plist" | grep true
   archs=$(xcrun lipo -archs "$app/Tomato")
   echo "Device executable architectures: $archs"
   [[ "$archs" == "arm64" ]]
@@ -33,11 +36,13 @@ elif [[ "$mode" == "test" ]]; then
   xcrun simctl boot "$device" || true
   xcrun simctl bootstatus "$device" -b
   app="$PWD/build/simulator/Build/Products/Debug-iphonesimulator/Tomato.app"
+  codesign --force --sign - "$app/PlugIns/TomatoIsland.appex"
   codesign --force --sign - "$app"
   xcrun simctl install "$device" "$app"
   xcrun simctl launch "$device" dev.acops.tomato
   sleep 8
   xcrun simctl io "$device" screenshot build/Tomato-simulator.png
+  xcrun simctl spawn "$device" launchctl list | grep -E "^[0-9]+[[:space:]].*dev.acops.tomato"
 else
   echo "Usage: $0 [ipa|test]" >&2
   exit 2

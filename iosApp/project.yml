@@ -12,11 +12,13 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: Shared
       - path: Assets.xcassets
     info:
       path: Info.plist
       properties:
         CFBundleDisplayName: Tomato
+        NSSupportsLiveActivities: true
         CFBundleShortVersionString: "2.0.1"
         CFBundleVersion: "40"
         UILaunchScreen: {}
@@ -44,12 +46,41 @@ targets:
         FRAMEWORK_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"]
         OTHER_LDFLAGS: ["$(inherited)", "-framework", "TomatoKit"]
         LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks"]
+    dependencies:
+      - target: TomatoIsland
+        embed: true
     preBuildScripts:
       - name: Build Kotlin and sync Compose resources
         basedOnDependencyAnalysis: false
         script: |
           cd "$SRCROOT/.."
           ./gradlew --no-configuration-cache --max-workers=1 -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" :shared:embedAndSignAppleFrameworkForXcode
+  TomatoIsland:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources:
+      - path: Island
+      - path: Shared
+      - path: ../shared/src/commonMain/composeResources/font/google_sans_flex.ttf
+        buildPhase: resources
+    info:
+      path: IslandInfo.plist
+      properties:
+        CFBundleDisplayName: Tomato Timer
+        CFBundleShortVersionString: "2.0.1"
+        CFBundleVersion: "40"
+        UIAppFonts: [google_sans_flex.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.acops.tomato.island
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) TOMATO_WIDGET"
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks"]
 schemes:
   Tomato:
     build:
