@@ -1,0 +1,15 @@
+# Tomato for iOS (experimental)
+
+Uses the original shared Compose UI and Kotlin timer/Room database via TomatoKit.
+On an Apple Silicon Mac with Xcode, JDK 25 and XcodeGen installed:
+
+```sh
+bash iosApp/build.sh ipa
+bash iosApp/build.sh test
+```
+
+The first command creates iosApp/build/Tomato-iOS-unsigned.ipa for arm64 iPhones/iPads, targeting iOS 16+. Sign using your own Apple development identity or compatible sideloading tool before installing. The second launches a simulator and captures a screenshot.
+
+Background expiry uses local notifications; custom sounds are foreground-only. Android widgets, DND controls and paid billing are not provided. Backup/restore requires device testing; restore applies at cold launch and retains the previous database in Library.
+
+Licensed under GPL-3.0-or-later like the original project.

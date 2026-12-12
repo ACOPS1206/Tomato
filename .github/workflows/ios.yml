@@ -11,7 +11,7 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-latest
-    timeout-minutes: 55
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
         with:
@@ -23,13 +23,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           cache-read-only: false
+      - name: Install XcodeGen
+        run: command -v xcodegen || brew install xcodegen
       - run: xcodebuild -version && ./gradlew --version
+      - name: Build unsigned arm64 iPhone IPA
+        run: bash iosApp/build.sh ipa
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Tomato-iOS
+          path: iosApp/build/Tomato-iOS-unsigned.ipa
+          if-no-files-found: error
       - name: Build and launch on simulator
         run: bash iosApp/build.sh test
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Tomato-iOS
-          path: |
-            iosApp/build/*.ipa
-            iosApp/build/*.png
+          name: Tomato-iOS-simulator
+          path: iosApp/build/Tomato-simulator.png
+          if-no-files-found: ignore
